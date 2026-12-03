@@ -6,6 +6,7 @@ use App\Models\Contract;
 use App\Models\Quotation;
 use App\Support\Company;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Storage;
 
 class ContractGenerator
@@ -30,6 +31,10 @@ class ContractGenerator
             'total_amount' => $quotation->total,
             'terms' => $this->defaultTerms($quotation),
         ]);
+
+        foreach ($quotation->paymentSchedule() as $order => $row) {
+            $contract->payments()->create([...$row, 'order' => $order]);
+        }
 
         $pdfPath = $this->generatePdf($contract->fresh(['quotation.items', 'client', 'payments']));
 
@@ -57,10 +62,16 @@ class ContractGenerator
 
     private function defaultTerms(Quotation $quotation): string
     {
+        if (! empty($quotation->scope)) {
+            return collect($quotation->scope)
+                ->map(fn (array $entry) => preg_replace('/\s+/', ' ', trim($entry['title'].(filled($entry['description'] ?? null) ? ': '.$entry['description'] : ''))))
+                ->implode("\n");
+        }
+
         return $quotation->items->pluck('description')->implode("\n");
     }
 
-    private function calculateEndDate(Quotation $quotation, \Carbon\CarbonInterface $startDate): ?string
+    private function calculateEndDate(Quotation $quotation, CarbonInterface $startDate): ?string
     {
         $months = 0;
         foreach ($quotation->items as $item) {

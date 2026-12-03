@@ -51,8 +51,12 @@ class QuotationController extends Controller
     public function create(): Response
     {
         return Inertia::render('cotizaciones/create', [
-            'clients' => Client::query()->orderBy('name')->get(['id', 'name']),
-            'products' => Product::query()->where('active', true)->orderBy('name')->get(['id', 'name', 'unit_price', 'unit']),
+            ...$this->formOptions(),
+            'defaultConditions' => config('company.default_quotation_conditions'),
+            'defaultDates' => [
+                'issue_date' => now()->toDateString(),
+                'valid_until' => now()->addDays(15)->toDateString(),
+            ],
         ]);
     }
 
@@ -60,15 +64,11 @@ class QuotationController extends Controller
     {
         $quotation = DB::transaction(function () use ($request) {
             $quotation = Quotation::create([
-                'client_id' => $request->validated('client_id'),
+                ...$this->quotationAttributes($request->validated()),
                 'status' => QuotationStatus::Draft,
-                'issue_date' => $request->validated('issue_date'),
-                'valid_until' => $request->validated('valid_until'),
-                'tax_rate' => $request->validated('tax_rate'),
-                'notes' => $request->validated('notes'),
             ]);
 
-            $this->syncItems($quotation, $request->validated('items'));
+            $this->syncItems($quotation, $request->validated('items') ?? []);
 
             $quotation->load('items');
             $quotation->recalculateTotals();
@@ -103,9 +103,8 @@ class QuotationController extends Controller
         $quotation->load(['client', 'items']);
 
         return Inertia::render('cotizaciones/edit', [
+            ...$this->formOptions(),
             'quotation' => $quotation,
-            'clients' => Client::query()->orderBy('name')->get(['id', 'name']),
-            'products' => Product::query()->where('active', true)->orderBy('name')->get(['id', 'name', 'unit_price', 'unit']),
         ]);
     }
 
@@ -118,16 +117,10 @@ class QuotationController extends Controller
         }
 
         DB::transaction(function () use ($request, $quotation) {
-            $quotation->update([
-                'client_id' => $request->validated('client_id'),
-                'issue_date' => $request->validated('issue_date'),
-                'valid_until' => $request->validated('valid_until'),
-                'tax_rate' => $request->validated('tax_rate'),
-                'notes' => $request->validated('notes'),
-            ]);
+            $quotation->update($this->quotationAttributes($request->validated()));
 
             $quotation->items()->delete();
-            $this->syncItems($quotation, $request->validated('items'));
+            $this->syncItems($quotation, $request->validated('items') ?? []);
 
             $quotation->load('items');
             $quotation->recalculateTotals();
@@ -196,19 +189,87 @@ class QuotationController extends Controller
         return $pdf->stream("{$quotation->folio}.pdf");
     }
 
+    public function duplicate(Quotation $quotation): RedirectResponse
+    {
+        $copy = DB::transaction(function () use ($quotation) {
+            $quotation->load('items');
+
+            $copy = $quotation->replicate([
+                'folio', 'status', 'approval_token', 'sent_at', 'approved_at', 'rejected_at', 'issue_date', 'valid_until',
+            ]);
+            $copy->status = QuotationStatus::Draft;
+            $copy->issue_date = now()->toDateString();
+            $copy->valid_until = $quotation->valid_until ? now()->addDays($quotation->validityDays())->toDateString() : null;
+            $copy->save();
+
+            foreach ($quotation->items as $item) {
+                $copy->items()->create($item->only([
+                    'product_id', 'title', 'description', 'duration', 'quantity', 'unit_price', 'subtotal', 'tax_amount', 'total',
+                ]));
+            }
+
+            return $copy;
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => "Cotización duplicada como {$copy->folio}."]);
+
+        return to_route('cotizaciones.edit', $copy);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formOptions(): array
+    {
+        return [
+            'clients' => Client::query()->orderBy('name')->get(['id', 'name']),
+            'products' => Product::query()->where('active', true)->orderBy('name')->get(['id', 'name', 'unit_price', 'unit']),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function quotationAttributes(array $data): array
+    {
+        $isGlobal = $data['pricing_mode'] === Quotation::PRICING_GLOBAL;
+
+        return [
+            'client_id' => $data['client_id'],
+            'title' => $data['title'] ?? null,
+            'introduction' => $data['introduction'] ?? null,
+            'technology' => $data['technology'] ?? null,
+            'delivery_time' => $data['delivery_time'] ?? null,
+            'issue_date' => $data['issue_date'],
+            'valid_until' => $data['valid_until'] ?? null,
+            'tax_rate' => $data['tax_rate'],
+            'pricing_mode' => $data['pricing_mode'],
+            'prices_include_tax' => $data['prices_include_tax'],
+            'global_price' => $isGlobal ? $data['global_price'] : null,
+            'payment_template' => $data['payment_template'] ?? null,
+            'installments_count' => ($data['payment_template'] ?? null) === 'installments' ? $data['installments_count'] : null,
+            'scope' => array_values($data['scope'] ?? []),
+            'conditions' => array_values($data['conditions'] ?? []),
+        ];
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     */
     private function syncItems(Quotation $quotation, array $items): void
     {
         foreach ($items as $item) {
-            $quantity = (float) $item['quantity'];
-            $unitPrice = (float) $item['unit_price'];
-
-            $quotation->items()->create([
+            $line = $quotation->items()->make([
                 'product_id' => $item['product_id'] ?? null,
+                'title' => $item['title'] ?? null,
                 'description' => $item['description'],
-                'quantity' => $quantity,
-                'unit_price' => $unitPrice,
-                'subtotal' => round($quantity * $unitPrice, 2),
+                'duration' => $item['duration'] ?? null,
+                'quantity' => (float) $item['quantity'],
+                'unit_price' => $quotation->isGlobalPricing() ? 0 : (float) $item['unit_price'],
             ]);
+            $line->computeAmounts((float) $quotation->tax_rate, (bool) $quotation->prices_include_tax);
+            $line->save();
         }
     }
 

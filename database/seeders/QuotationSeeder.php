@@ -105,6 +105,57 @@ class QuotationSeeder extends Seeder
         $rejected->status = QuotationStatus::Rejected;
         $rejected->rejected_at = now()->subDays(10);
         $rejected->save();
+
+        // 6. Cotización con el formato detallado (alcance, etapas con IVA incluido, condiciones)
+        $this->createDetailedQuotation();
+    }
+
+    /**
+     * Cotización con el formato detallado: alcance, etapas con IVA incluido y condiciones.
+     */
+    private function createDetailedQuotation(): void
+    {
+        $client = Client::updateOrCreate(
+            ['tax_id' => '76.973.108-3'],
+            [
+                'name' => 'Sociedad Comercial Carvajal y Herrera SpA',
+                'city' => 'Catemu, Región de Valparaíso',
+                'industry' => 'Venta de Ropa, Zapatos y Accesorios',
+            ],
+        );
+
+        $quotation = Quotation::create([
+            'folio' => Quotation::nextFolio(),
+            'client_id' => $client->id,
+            'title' => 'Cotización Sistema POS e Inventario',
+            'technology' => 'Laravel + React + MySQL',
+            'delivery_time' => '3 sem.',
+            'status' => QuotationStatus::Draft,
+            'issue_date' => now(),
+            'valid_until' => now()->addDays(15),
+            'tax_rate' => 19,
+            'pricing_mode' => Quotation::PRICING_PER_ITEM,
+            'prices_include_tax' => true,
+            'payment_template' => '50_50',
+            'introduction' => 'Estimado equipo de Sociedad Comercial Carvajal y Herrera SpA, presentamos el detalle técnico y económico para el desarrollo e implementación de su Sistema de Control de Inventario, Punto de Venta (POS) y Generación de Códigos de Barras, diseñado a medida para la gestión de vestuario, calzado y accesorios.',
+            'scope' => [
+                ['title' => 'Gestión de carga de inventario inicial', 'description' => 'Carga inicial y/o masiva de productos, matriz de variantes (talla y color), códigos SKU, precios y stock a partir de las planillas entregadas por el cliente.'],
+                ['title' => 'Control de inventario y Kardex', 'description' => 'Administración centralizada de productos por variantes, registro histórico de movimientos y alertas automáticas de stock crítico.'],
+                ['title' => 'Módulo generador e impresor de códigos de barras', 'description' => 'Creación automática de códigos EAN-13 y cola de impresión de etiquetas con nombre, talla, color, código y precio.'],
+                ['title' => 'Punto de venta (POS) para tienda física', 'description' => 'Caja rápida compatible con lector de códigos, cambios y devoluciones, y apertura, arqueo y cierre de caja por turno.'],
+                ['title' => 'Capacitación incluida (3 sesiones)', 'description' => '3 sesiones prácticas de 60 minutos para el equipo de caja y bodega.'],
+            ],
+            'conditions' => config('company.default_quotation_conditions'),
+        ]);
+
+        $quotation->items()->createMany([
+            ['title' => 'Etapa 1', 'description' => 'Arquitectura, base de datos, carga de inventario talla/color y módulo de códigos de barras', 'duration' => '1,5 sem.', 'quantity' => 1, 'unit_price' => 300000, 'subtotal' => 0],
+            ['title' => 'Etapa 2', 'description' => 'Módulo POS, impresora térmica de etiquetas incluida y 3 capacitaciones (60 min c/u)', 'duration' => '1,5 sem.', 'quantity' => 1, 'unit_price' => 300000, 'subtotal' => 0],
+        ]);
+
+        $quotation->load('items');
+        $quotation->recalculateTotals();
+        $quotation->save();
     }
 
     private function createQuotation(Client $client, array $items, $issueDate, $validUntil = null): Quotation
@@ -116,6 +167,7 @@ class QuotationSeeder extends Seeder
             'issue_date' => $issueDate,
             'valid_until' => $validUntil,
             'tax_rate' => 19,
+            'prices_include_tax' => false, // los precios del catálogo son netos
         ]);
 
         foreach ($items as $item) {

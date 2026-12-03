@@ -15,6 +15,8 @@ class Client extends Model
         'email',
         'phone',
         'address',
+        'city',
+        'industry',
         'tax_id',
         'notes',
         'legal_representative_name',

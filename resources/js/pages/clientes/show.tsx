@@ -50,6 +50,14 @@ export default function ClientShow({ client }: { client: Client & { quotations: 
                         <p className="text-muted-foreground">Dirección</p>
                         <p>{client.address ?? '—'}</p>
                     </div>
+                    <div>
+                        <p className="text-muted-foreground">Ciudad</p>
+                        <p>{client.city ?? '—'}</p>
+                    </div>
+                    <div>
+                        <p className="text-muted-foreground">Rubro</p>
+                        <p>{client.industry ?? '—'}</p>
+                    </div>
                     {client.notes && (
                         <div className="md:col-span-2">
                             <p className="text-muted-foreground">Notas</p>

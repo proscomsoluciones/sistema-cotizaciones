@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\QuotationStatus;
+use App\Services\PaymentPlanBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -14,17 +15,31 @@ class Quotation extends Model
 {
     use HasFactory;
 
+    public const PRICING_PER_ITEM = 'per_item';
+
+    public const PRICING_GLOBAL = 'global';
+
     protected $fillable = [
         'folio',
         'client_id',
+        'title',
+        'introduction',
+        'technology',
+        'delivery_time',
         'status',
         'issue_date',
         'valid_until',
         'subtotal',
         'tax_rate',
+        'pricing_mode',
+        'prices_include_tax',
+        'global_price',
+        'payment_template',
+        'installments_count',
+        'scope',
+        'conditions',
         'tax_amount',
         'total',
-        'notes',
         'approval_token',
         'sent_at',
         'approved_at',
@@ -39,6 +54,11 @@ class Quotation extends Model
             'valid_until' => 'date:Y-m-d',
             'subtotal' => 'decimal:2',
             'tax_rate' => 'decimal:2',
+            'prices_include_tax' => 'boolean',
+            'global_price' => 'decimal:2',
+            'installments_count' => 'integer',
+            'scope' => 'array',
+            'conditions' => 'array',
             'tax_amount' => 'decimal:2',
             'total' => 'decimal:2',
             'sent_at' => 'datetime',
@@ -67,6 +87,9 @@ class Quotation extends Model
         return $this->belongsTo(Client::class);
     }
 
+    /**
+     * @return HasMany<QuotationItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(QuotationItem::class);
@@ -77,14 +100,102 @@ class Quotation extends Model
         return $this->hasOne(Contract::class);
     }
 
+    /**
+     * Separa un monto en neto, IVA y total (pesos enteros).
+     *
+     * @return array{net: float, tax: float, total: float}
+     */
+    public static function taxBreakdown(float $amount, float $taxRate, bool $includesTax): array
+    {
+        $rate = $taxRate / 100;
+
+        if ($includesTax) {
+            $total = round($amount);
+            $net = round($total / (1 + $rate));
+
+            return ['net' => $net, 'tax' => $total - $net, 'total' => $total];
+        }
+
+        $net = round($amount);
+        $tax = round($net * $rate);
+
+        return ['net' => $net, 'tax' => $tax, 'total' => $net + $tax];
+    }
+
+    public function isGlobalPricing(): bool
+    {
+        return $this->pricing_mode === self::PRICING_GLOBAL;
+    }
+
+    /**
+     * Recalcula los montos de cada etapa y los totales de la cotización.
+     * Las etapas deben estar cargadas en la relación `items`.
+     */
     public function recalculateTotals(): void
     {
-        $subtotal = $this->items->sum(fn (QuotationItem $item) => (float) $item->subtotal);
-        $taxAmount = round($subtotal * ((float) $this->tax_rate / 100), 2);
+        $rate = (float) $this->tax_rate;
+        $includesTax = (bool) $this->prices_include_tax;
 
-        $this->subtotal = $subtotal;
-        $this->tax_amount = $taxAmount;
-        $this->total = $subtotal + $taxAmount;
+        foreach ($this->items as $item) {
+            if ($this->isGlobalPricing()) {
+                $item->unit_price = 0;
+            }
+
+            $item->computeAmounts($rate, $includesTax);
+            $item->save();
+        }
+
+        if ($this->isGlobalPricing()) {
+            $amounts = self::taxBreakdown((float) $this->global_price, $rate, $includesTax);
+        } else {
+            $amounts = [
+                'net' => $this->items->sum(fn (QuotationItem $item) => (float) $item->subtotal),
+                'tax' => $this->items->sum(fn (QuotationItem $item) => (float) $item->tax_amount),
+                'total' => $this->items->sum(fn (QuotationItem $item) => (float) $item->total),
+            ];
+        }
+
+        $this->subtotal = $amounts['net'];
+        $this->tax_amount = $amounts['tax'];
+        $this->total = $amounts['total'];
+    }
+
+    /**
+     * Cuotas de la forma de pago elegida, calculadas sobre el total.
+     *
+     * @return array<int, array{label: string, percentage: float|int|null, amount: float}>
+     */
+    public function paymentSchedule(): array
+    {
+        if (! $this->payment_template) {
+            return [];
+        }
+
+        return app(PaymentPlanBuilder::class)->build((float) $this->total, $this->payment_template, $this->installments_count);
+    }
+
+    public function paymentLabel(): ?string
+    {
+        return PaymentPlanBuilder::label($this->payment_template, $this->installments_count);
+    }
+
+    public function validityDays(): ?int
+    {
+        return $this->valid_until ? (int) $this->issue_date->diffInDays($this->valid_until) : null;
+    }
+
+    public function displayTitle(): string
+    {
+        return $this->title ?: 'Cotización de servicios de desarrollo';
+    }
+
+    public function displayIntroduction(): string
+    {
+        return $this->introduction ?: sprintf(
+            'Estimado equipo de %s, presentamos el detalle técnico y económico de nuestra propuesta%s.',
+            $this->client?->name,
+            $this->title ? ' para '.$this->title : '',
+        );
     }
 
     public function generateApprovalToken(): string

@@ -25,6 +25,8 @@ type ClientFormData = {
     phone: string;
     tax_id: string;
     address: string;
+    city: string;
+    industry: string;
     legal_representative_name: string;
     legal_representative_rut: string;
     legal_representative_reference: string;
@@ -48,6 +50,8 @@ export function ClientDialog({
         phone: client?.phone ?? '',
         tax_id: client?.tax_id ?? '',
         address: client?.address ?? '',
+        city: client?.city ?? '',
+        industry: client?.industry ?? '',
         legal_representative_name: client?.legal_representative_name ?? '',
         legal_representative_rut: client?.legal_representative_rut ?? '',
         legal_representative_reference: client?.legal_representative_reference ?? '',
@@ -157,6 +161,18 @@ export function ClientDialog({
                                 placeholder="Av. Providencia 1234, Of. 501, Santiago"
                             />
                             <InputError message={errors.address} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="city">Ciudad</Label>
+                            <Input id="city" value={data.city} onChange={(e) => setData('city', e.target.value)} placeholder="Ej. Catemu, Región de Valparaíso" />
+                            <InputError message={errors.city} />
+                        </div>
+
+                        <div className="grid gap-2">
+                            <Label htmlFor="industry">Rubro</Label>
+                            <Input id="industry" value={data.industry} onChange={(e) => setData('industry', e.target.value)} placeholder="Ej. Venta de ropa, zapatos y accesorios" />
+                            <InputError message={errors.industry} />
                         </div>
                     </div>
 

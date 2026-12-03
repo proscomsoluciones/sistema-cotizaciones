@@ -1,5 +1,6 @@
 import type { PaymentStatusValue } from '@/components/payment-status-badge';
 import type { QuotationStatusValue } from '@/components/quotation-status-badge';
+import type { PaymentTemplate } from '@/lib/quotation-math';
 
 export type Client = {
     id: number;
@@ -7,6 +8,8 @@ export type Client = {
     email: string | null;
     phone: string | null;
     address: string | null;
+    city: string | null;
+    industry: string | null;
     tax_id: string | null;
     notes: string | null;
     legal_representative_name: string | null;
@@ -38,11 +41,22 @@ export type QuotationItem = {
     quotation_id: number;
     product_id: number | null;
     product?: Product | null;
+    title: string | null;
     description: string;
+    duration: string | null;
     quantity: string;
     unit_price: string;
     subtotal: string;
+    tax_amount: string;
+    total: string;
 };
+
+export type QuotationSection = {
+    title: string;
+    description: string | null;
+};
+
+export type PricingMode = 'per_item' | 'global';
 
 export type PaymentMethod = 'transferencia' | 'efectivo' | 'tarjeta' | 'cheque' | 'otro';
 
@@ -85,14 +99,24 @@ export type Quotation = {
     folio: string;
     client_id: number;
     client: Client;
+    title: string | null;
+    introduction: string | null;
+    technology: string | null;
+    delivery_time: string | null;
     status: QuotationStatusValue;
     issue_date: string;
     valid_until: string | null;
     subtotal: string;
     tax_rate: string;
+    pricing_mode: PricingMode;
+    prices_include_tax: boolean;
+    global_price: string | null;
+    payment_template: PaymentTemplate | null;
+    installments_count: number | null;
+    scope: QuotationSection[] | null;
+    conditions: QuotationSection[] | null;
     tax_amount: string;
     total: string;
-    notes: string | null;
     approval_token: string | null;
     sent_at: string | null;
     approved_at: string | null;

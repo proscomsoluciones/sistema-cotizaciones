@@ -21,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('cotizaciones', QuotationController::class)->parameters(['cotizaciones' => 'quotation']);
     Route::post('cotizaciones/{quotation}/enviar', [QuotationController::class, 'send'])->name('cotizaciones.send');
     Route::get('cotizaciones/{quotation}/pdf', [QuotationController::class, 'pdf'])->name('cotizaciones.pdf');
+    Route::post('cotizaciones/{quotation}/duplicar', [QuotationController::class, 'duplicate'])->name('cotizaciones.duplicate');
 
     Route::get('contratos', [ContractController::class, 'index'])->name('contratos.index');
     Route::get('contratos/{contract}', [ContractController::class, 'show'])->name('contratos.show');

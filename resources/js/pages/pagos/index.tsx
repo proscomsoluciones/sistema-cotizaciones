@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Calendar, CheckCircle2, Clock, DollarSign, ExternalLink, Pencil, Receipt, RotateCcw, Trash2, Wallet } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, DollarSign, Pencil, Receipt, RotateCcw, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { destroy as destroyPayment, markPending } from '@/actions/App/Http/Controllers/ContractPaymentController';
@@ -10,7 +10,7 @@ import Pagination from '@/components/pagination';
 import { MarkPaidDialog, PaymentFormDialog } from '@/components/payment-plan-dialogs';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -27,11 +27,11 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDate } from '@/lib/date';
 import { formatCurrency } from '@/lib/currency';
-import { index as pagosIndex } from '@/routes/pagos';
+import { formatDate } from '@/lib/date';
 import { show as showContract } from '@/routes/contratos';
 import { show as showQuotation } from '@/routes/cotizaciones';
+import { index as pagosIndex } from '@/routes/pagos';
 import type { BreadcrumbItem } from '@/types';
 import type { ContractPayment } from '@/types/models';
 import type { Paginated } from '@/types/pagination';

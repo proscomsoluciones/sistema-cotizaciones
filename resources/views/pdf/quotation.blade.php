@@ -1,15 +1,27 @@
 <?php
 use App\Support\Money;
 
-$conditions = [
-    'El alcance se limita a lo descrito en la sección de detalle de tareas. Cambios adicionales al alcance se cotizan por separado.',
-    'La aprobación de esta cotización se entiende como autorización para iniciar el trabajo.',
+$client = $quotation->client;
+$items = $quotation->items;
+$isGlobal = $quotation->isGlobalPricing();
+$showQuantity = ! $isGlobal && $items->contains(fn ($item) => (float) $item->quantity != 1.0);
+$taxLabel = 'IVA '.rtrim(rtrim(number_format((float) $quotation->tax_rate, 2, ',', '.'), '0'), ',').'%';
+$schedule = $quotation->paymentSchedule();
+$paymentLabel = $quotation->paymentLabel();
+$validityDays = $quotation->validityDays();
+$scope = $quotation->scope ?? [];
+$conditions = $quotation->conditions ?? [];
+
+$facts = [
+    [['Cliente', '<strong>'.e($client->name).'</strong>'.($client->tax_id ? '<br>RUT: '.e($client->tax_id) : '')], ['Proveedor', '<strong>'.e(config('company.name')).'</strong> — RUT '.e(config('company.rut'))]],
+    [['Ciudad', e($client->city ?: '—')], ['Dirección', e(config('company.short_address'))]],
+    [['Rubro', e($client->industry ?: '—')], ['Giro', e(config('company.short_giro'))]],
 ];
-if ($quotation->valid_until) {
-    array_unshift($conditions, 'Esta cotización es válida hasta el '.$quotation->valid_until->format('d/m/Y').'.');
+if ($quotation->technology || $paymentLabel) {
+    $facts[] = [['Tecnología', e($quotation->technology ?: '—')], ['Modalidad pago', e($paymentLabel ? ucfirst($paymentLabel) : 'A convenir')]];
 }
 
-$sectionNumber = 0;
+$footerText = config('company.name').' (RUT '.config('company.rut').') — '.config('company.short_address').' | Cotización '.$quotation->folio.($quotation->title ? ': '.$quotation->title : '');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -17,159 +29,197 @@ $sectionNumber = 0;
     <meta charset="utf-8">
     <title>Cotización {{ $quotation->folio }}</title>
     <style>
-        body { font-family: "DejaVu Sans", sans-serif; font-size: 10.5px; color: #1a1a1a; line-height: 1.5; }
-        .header { width: 100%; border-bottom: 2px solid #0A2540; padding-bottom: 8px; margin-bottom: 12px; }
-        .header td { border: none; vertical-align: middle; }
-        .header .meta { text-align: right; font-size: 9.5px; color: #444; line-height: 1.5; white-space: nowrap; }
-        .doc-title { font-size: 13.5px; font-weight: bold; color: #0A2540; margin: 12px 0 14px 0; text-transform: uppercase; letter-spacing: 0.4px; text-align: center; }
-        .parties { width: 100%; margin-bottom: 16px; }
-        .parties td { border: none; width: 50%; vertical-align: top; font-size: 10px; line-height: 1.5; }
-        .parties .label { font-weight: bold; color: #0A2540; }
-        h2 { font-size: 12px; color: #0A2540; margin: 14px 0 6px 0; font-weight: bold; }
-        p { text-align: justify; margin: 0 0 6px; }
-        ul { margin: 4px 0 12px 16px; padding: 0; }
-        li { margin-bottom: 3px; }
-        table.data { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
-        table.data th { background-color: #0A2540; color: #fff; padding: 6px 8px; text-align: left; font-size: 10px; }
-        table.data td { padding: 6px 8px; font-size: 10px; border-bottom: 1px solid #e5e7eb; }
-        table.data tbody tr:nth-child(even) { background-color: #f0f4f8; }
-        table.data td.num, table.data th.num { text-align: right; }
-        table.summary { width: 100%; border-collapse: collapse; margin: 6px 0 4px; }
-        table.summary td { padding: 6px 8px; font-size: 10px; border-bottom: 1px solid #e5e7eb; }
-        table.summary td.label { color: #444; }
-        table.summary td.value { text-align: right; }
-        table.summary tr.total td { background-color: #f0f4f8; font-weight: bold; font-size: 11.5px; border-bottom: none; }
-        .caption { font-size: 8.5px; color: #888; font-style: italic; margin-top: 4px; margin-bottom: 12px; }
-        .signatures { width: 100%; margin-top: 110px; margin-bottom: 25px; }
-        .signatures td { border: none; text-align: center; vertical-align: top; font-size: 10px; }
-        .signature-line { border-top: 1px solid #333; width: 190px; margin: 0 auto 6px auto; }
-        .footer { position: absolute; bottom: 0px; left: 0px; right: 0px; font-size: 8.5px; color: #888; border-top: 1px solid #eee; padding-top: 6px; }
+        @page { margin: 36px 42px 60px 42px; }
+        body { font-family: "DejaVu Sans", sans-serif; font-size: 10px; color: #1f2937; line-height: 1.5; }
+        .navy { color: #0A2540; }
+        table { border-collapse: collapse; }
+        .header { width: 100%; }
+        .header td { vertical-align: bottom; }
+        .header .kicker { font-size: 9px; font-weight: bold; letter-spacing: 1.5px; color: #64748b; text-transform: uppercase; text-align: right; }
+        .header .title { font-size: 18px; font-weight: bold; color: #0A2540; text-align: right; line-height: 1.25; margin-top: 2px; }
+        .header .meta { font-size: 9.5px; color: #475569; text-align: right; margin-top: 4px; }
+        .rule { border-top: 3px solid #0A2540; margin: 14px 0 16px; }
+        table.facts { width: 100%; margin-bottom: 14px; }
+        table.facts td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; font-size: 9.5px; }
+        table.facts td.label { background: #eef2f7; font-weight: bold; color: #0A2540; width: 15%; }
+        table.facts td.value { width: 35%; }
+        p { margin: 0 0 8px; text-align: justify; }
+        h2 { font-size: 13px; color: #0A2540; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1.5px solid #0A2540; }
+        ul { margin: 0 0 6px 0; padding-left: 16px; }
+        li { margin-bottom: 5px; text-align: justify; }
+        table.stages { width: 100%; margin-top: 4px; }
+        table.stages th { background: #0A2540; color: #fff; padding: 7px 6px; font-size: 9.5px; text-align: left; }
+        table.stages td { border: 1px solid #cbd5e1; padding: 6px; font-size: 9.5px; vertical-align: top; }
+        table.stages .num { text-align: right; white-space: nowrap; }
+        table.stages .center { text-align: center; white-space: nowrap; }
+        table.stages tr.total td { background: #eef2f7; font-weight: bold; color: #0A2540; }
+        .payment { margin-top: 12px; padding: 8px 10px; border-left: 4px solid #0A2540; background: #f1f5f9; font-size: 9.5px; }
+        .conditions li { color: #334155; }
+        .keep-together { page-break-inside: avoid; }
+        .signatures { width: 100%; margin-top: 60px; }
+        .signatures td { width: 50%; text-align: center; vertical-align: top; font-size: 9.5px; padding: 0 18px; }
+        .signature-line { border-top: 1px solid #1f2937; margin: 0 20px 6px; }
+        .footer { position: fixed; bottom: -36px; left: 0; right: 0; border-top: 1px solid #e2e8f0; padding-top: 6px; font-size: 8px; color: #64748b; }
     </style>
 </head>
 <body>
+    <div class="footer">{{ $footerText }}</div>
+
     <table class="header">
         <tr>
-            <td style="width: 50%;">
-                <img src="{{ $logo }}" style="height: 38px; max-width: 220px;">
+            <td style="width: 38%;">
+                <img src="{{ $logo }}" style="height: 34px;">
             </td>
-            <td class="meta" style="width: 50%;">
-                N.º {{ $quotation->folio }}<br>
-                Fecha: {{ $quotation->issue_date->translatedFormat('d \d\e F \d\e Y') }}<br>
-                @if($quotation->valid_until)
-                    Válida hasta: {{ $quotation->valid_until->format('d/m/Y') }}
-                @endif
-            </td>
-        </tr>
-    </table>
-
-    <div class="doc-title">
-        COTIZACIÓN DE SERVICIOS DE DESARROLLO
-    </div>
-
-    <table class="parties">
-        <tr>
-            <td style="width: 50%;">
-                <div class="label" style="margin-bottom: 3px;">Preparado para:</div>
-                <strong>{{ $quotation->client->name }}</strong>
-                @if($quotation->client->tax_id)
-                    <br>RUT: {{ $quotation->client->tax_id }}
-                @endif
-                @if($quotation->client->email || $quotation->client->phone)
-                    <br>{{ implode(' · ', array_filter([$quotation->client->email, $quotation->client->phone])) }}
-                @endif
-            </td>
-            <td style="width: 50%; text-align: right;">
-                <div class="label" style="margin-bottom: 3px;">Preparado por:</div>
-                <strong>{{ config('company.name') }}</strong>
-                @if(config('company.rut'))
-                    <br>RUT: {{ config('company.rut') }}
-                @endif
-                @if(config('company.email') || config('company.phone'))
-                    <br>{{ implode(' · ', array_filter([config('company.email'), config('company.phone')])) }}
-                @endif
+            <td style="width: 62%;">
+                <div class="kicker">Propuesta comercial N° {{ $quotation->folio }}</div>
+                <div class="title">{{ $quotation->displayTitle() }}</div>
+                <div class="meta">
+                    <strong>Fecha:</strong> {{ $quotation->issue_date->translatedFormat('d \d\e F \d\e Y') }}
+                    @if($validityDays !== null)
+                        &nbsp;|&nbsp; <strong>Validez:</strong> {{ $validityDays }} días
+                    @endif
+                </div>
             </td>
         </tr>
     </table>
 
-    @if($quotation->notes)
-        <h2>{{ ++$sectionNumber }}. Objetivo del trabajo</h2>
-        <p>{{ $quotation->notes }}</p>
+    <div class="rule"></div>
+
+    <table class="facts">
+        @foreach($facts as $row)
+            <tr>
+                @foreach($row as [$label, $value])
+                    <td class="label">{{ $label }}:</td>
+                    <td class="value">{!! $value !!}</td>
+                @endforeach
+            </tr>
+        @endforeach
+    </table>
+
+    <p>{!! nl2br(e($quotation->displayIntroduction())) !!}</p>
+
+    @if(count($scope) > 0)
+        <h2>Detalle del Trabajo a Realizar</h2>
+        <ul>
+            @foreach($scope as $entry)
+                <li><strong>{{ $entry['title'] }}</strong>@if(filled($entry['description'] ?? null)): {{ $entry['description'] }}@endif</li>
+            @endforeach
+        </ul>
     @endif
 
-    <h2>{{ ++$sectionNumber }}. Detalle de tareas y tiempos estimados</h2>
-    <table class="data">
-        <thead>
-            <tr>
-                <th style="width: 6%;">#</th>
-                <th>Descripción</th>
-                <th class="num" style="width: 14%;">Cantidad</th>
-                <th class="num" style="width: 18%;">Precio unitario</th>
-                <th class="num" style="width: 18%;">Subtotal</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($quotation->items as $index => $item)
+    <h2>Inversión y Plazos de Ejecución</h2>
+
+    @if($items->isNotEmpty())
+        <table class="stages">
+            <thead>
                 <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ $item->description }}</td>
-                    <td class="num">{{ rtrim(rtrim(number_format((float) $item->quantity, 2), '0'), '.') }}</td>
-                    <td class="num">{{ Money::clp($item->unit_price) }}</td>
-                    <td class="num">{{ Money::clp($item->subtotal) }}</td>
+                    <th style="width: 12%;">Etapa</th>
+                    <th>Descripción de Entregables</th>
+                    <th class="center" style="width: 10%;">Plazo</th>
+                    @if($showQuantity)
+                        <th class="center" style="width: 7%;">Cant.</th>
+                    @endif
+                    @unless($isGlobal)
+                        <th class="num" style="width: 12%;">Neto</th>
+                        <th class="num" style="width: 11%;">{{ $taxLabel }}</th>
+                        <th class="num" style="width: 12%;">Total</th>
+                    @endunless
                 </tr>
+            </thead>
+            <tbody>
+                @foreach($items as $index => $item)
+                    <tr>
+                        <td><strong>{{ $item->title ?: 'Etapa '.($index + 1) }}</strong></td>
+                        <td>{!! nl2br(e($item->description)) !!}</td>
+                        <td class="center">{{ $item->duration ?: '—' }}</td>
+                        @if($showQuantity)
+                            <td class="center">{{ rtrim(rtrim(number_format((float) $item->quantity, 2, ',', '.'), '0'), ',') }}</td>
+                        @endif
+                        @unless($isGlobal)
+                            <td class="num">{{ Money::clp($item->subtotal) }}</td>
+                            <td class="num">{{ Money::clp($item->tax_amount) }}</td>
+                            <td class="num">{{ Money::clp($item->total) }}</td>
+                        @endunless
+                    </tr>
+                @endforeach
+
+                @unless($isGlobal)
+                    <tr class="total">
+                        <td colspan="2">TOTAL {{ mb_strtoupper($quotation->title ?: 'cotización '.$quotation->folio) }}</td>
+                        <td class="center">{{ $quotation->delivery_time ?: '' }}</td>
+                        @if($showQuantity)
+                            <td></td>
+                        @endif
+                        <td class="num">{{ Money::clp($quotation->subtotal) }}</td>
+                        <td class="num">{{ Money::clp($quotation->tax_amount) }}</td>
+                        <td class="num">{{ Money::clp($quotation->total) }}</td>
+                    </tr>
+                @endunless
+            </tbody>
+        </table>
+    @endif
+
+    @if($isGlobal || $items->isEmpty())
+        <table class="stages" style="margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th class="center" style="width: 14%;">Plazo</th>
+                    <th class="num" style="width: 15%;">Neto</th>
+                    <th class="num" style="width: 13%;">{{ $taxLabel }}</th>
+                    <th class="num" style="width: 15%;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="total">
+                    <td>VALOR TOTAL DEL PROYECTO{{ $quotation->title ? ' — '.mb_strtoupper($quotation->title) : '' }}</td>
+                    <td class="center">{{ $quotation->delivery_time ?: '—' }}</td>
+                    <td class="num">{{ Money::clp($quotation->subtotal) }}</td>
+                    <td class="num">{{ Money::clp($quotation->tax_amount) }}</td>
+                    <td class="num">{{ Money::clp($quotation->total) }}</td>
+                </tr>
+            </tbody>
+        </table>
+    @endif
+
+    @if(count($schedule) > 0)
+        <div class="payment">
+            <strong>Forma de Pago:</strong>
+            @foreach($schedule as $row)
+                {{ $row['label'] }}: <strong>{{ Money::clp($row['amount']) }}</strong>@if(! $loop->last); @endif
             @endforeach
-        </tbody>
-    </table>
+            (montos con IVA incluido).
+        </div>
+    @endif
 
-    <h2>{{ ++$sectionNumber }}. Tiempo total y costo estimado</h2>
-    <table class="summary">
-        <tr>
-            <td class="label">Subtotal</td>
-            <td class="value">{{ Money::clp($quotation->subtotal) }}</td>
-        </tr>
-        <tr>
-            <td class="label">Impuesto ({{ number_format((float) $quotation->tax_rate, 2) }}%)</td>
-            <td class="value">{{ Money::clp($quotation->tax_amount) }}</td>
-        </tr>
-        <tr class="total">
-            <td>Costo total</td>
-            <td class="value">{{ Money::clp($quotation->total) }}</td>
-        </tr>
-    </table>
-    <p class="caption">Valor a todo costo por el alcance descrito en la sección anterior.</p>
+    @if(count($conditions) > 0)
+        <div class="keep-together">
+            <h2>Condiciones Comerciales</h2>
+            <ul class="conditions">
+                @foreach($conditions as $entry)
+                    <li><strong>{{ $entry['title'] }}</strong>@if(filled($entry['description'] ?? null)): {{ $entry['description'] }}@endif</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    <h2>{{ ++$sectionNumber }}. Condiciones</h2>
-    <ul>
-        @foreach($conditions as $condition)
-            <li>{{ $condition }}</li>
-        @endforeach
-    </ul>
-
-    <table class="signatures">
+    <table class="signatures" style="page-break-inside: avoid;">
         <tr>
-            <td style="width: 44%;">
+            <td>
                 <div class="signature-line"></div>
-                <strong>{{ config('company.representative_name') }}</strong><br>
-                @if(config('company.representative_rut'))
-                    RUT {{ config('company.representative_rut') }}<br>
-                @endif
-                <span style="color: #555; font-size: 9.5px;">PROSCOM SPA</span>
+                <strong>{{ config('company.name') }}</strong><br>
+                RUT {{ config('company.rut') }}<br>
+                {{ config('company.short_address') }}
             </td>
-            <td style="width: 12%;"></td>
-            <td style="width: 44%;">
+            <td>
                 <div class="signature-line"></div>
-                <strong>{{ $quotation->client->legal_representative_name ?: $quotation->client->name }}</strong><br>
-                @if($quotation->client->legal_representative_rut)
-                    RUT {{ $quotation->client->legal_representative_rut }}<br>
-                @elseif($quotation->client->tax_id)
-                    RUT {{ $quotation->client->tax_id }}<br>
+                <strong>{{ $client->name }}</strong><br>
+                @if($client->tax_id)RUT {{ $client->tax_id }}@endif{{ $client->city ? ' — '.$client->city : '' }}
+                @if($client->legal_representative_name)
+                    <br>{{ $client->legal_representative_name }}
                 @endif
-                <span style="color: #555; font-size: 9.5px;">{{ $quotation->client->name }}</span>
             </td>
         </tr>
     </table>
-
-    <div class="footer">
-        {{ config('company.name') }} · {{ config('company.email') }} · {{ config('company.phone') }}
-    </div>
 </body>
 </html>

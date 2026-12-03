@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Download, Eye, Plus, Send } from 'lucide-react';
+import { CopyPlus, Download, Eye, Plus, Send } from 'lucide-react';
 import type { FormEvent} from 'react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
@@ -23,9 +23,9 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import { formatDate } from '@/lib/date';
 import { formatCurrency } from '@/lib/currency';
-import { create, index, pdf, send, show } from '@/routes/cotizaciones';
+import { formatDate } from '@/lib/date';
+import { create, duplicate, index, pdf, send, show } from '@/routes/cotizaciones';
 import type { BreadcrumbItem } from '@/types';
 import type { Quotation } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
@@ -41,6 +41,7 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Cotizaciones', href: index() }]
 export default function QuotationsIndex({ quotations, filters, statuses }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [sendingId, setSendingId] = useState<number | null>(null);
+    const [duplicatingId, setDuplicatingId] = useState<number | null>(null);
 
     function applyFilters(next: Partial<{ search: string; status: string }>) {
         router.get(
@@ -53,6 +54,11 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
     function submitSearch(e: FormEvent) {
         e.preventDefault();
         applyFilters({ search });
+    }
+
+    function duplicateQuotation(id: number) {
+        setDuplicatingId(id);
+        router.post(duplicate(id).url, {}, { onFinish: () => setDuplicatingId(null) });
     }
 
     function sendQuotation(id: number) {
@@ -173,6 +179,16 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                                                 <a href={pdf(quotation.id).url} target="_blank" rel="noopener noreferrer">
                                                     <Download className="h-3.5 w-3.5" /> PDF
                                                 </a>
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-8 w-8"
+                                                title="Duplicar cotización"
+                                                disabled={duplicatingId === quotation.id}
+                                                onClick={() => duplicateQuotation(quotation.id)}
+                                            >
+                                                {duplicatingId === quotation.id ? <Spinner className="h-3.5 w-3.5" /> : <CopyPlus className="h-3.5 w-3.5" />}
                                             </Button>
                                         </div>
                                     </TableCell>

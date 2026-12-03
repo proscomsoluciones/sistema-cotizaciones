@@ -55,6 +55,19 @@ export default function ClientEdit({ client }: { client: Client }) {
                                 <InputError message={errors.address} />
                             </div>
 
+                            <div className="grid gap-2 sm:grid-cols-2 sm:gap-4">
+                                <div className="grid gap-2">
+                                    <Label htmlFor="city">Ciudad</Label>
+                                    <Input id="city" name="city" defaultValue={client.city ?? ''} placeholder="Ej. Catemu, Región de Valparaíso" />
+                                    <InputError message={errors.city} />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="industry">Rubro</Label>
+                                    <Input id="industry" name="industry" defaultValue={client.industry ?? ''} placeholder="Ej. Venta de ropa y accesorios" />
+                                    <InputError message={errors.industry} />
+                                </div>
+                            </div>
+
                             <div className="grid gap-2">
                                 <Label htmlFor="notes">Notas</Label>
                                 <Textarea id="notes" name="notes" rows={3} defaultValue={client.notes ?? ''} />

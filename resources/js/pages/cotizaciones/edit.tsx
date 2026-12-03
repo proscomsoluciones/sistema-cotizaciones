@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
 import QuotationForm from '@/components/quotation-form';
+import { toSectionDrafts } from '@/components/section-list-editor';
 import { index, update } from '@/routes/cotizaciones';
 import type { BreadcrumbItem } from '@/types';
 import type { ClientOption, ProductOption, Quotation } from '@/types/models';
@@ -23,33 +24,48 @@ export default function QuotationEdit({
         <>
             <Head title={`Editar ${quotation.folio}`} />
 
-            <div className="w-full max-w-7xl mx-auto space-y-6 p-4 md:p-6 lg:p-8">
-                <div className="rounded-2xl border border-slate-200/80 bg-card p-6 shadow-xs dark:border-slate-800/80">
-                    <div className="border-b border-slate-100 pb-5 mb-6 dark:border-slate-800/60">
-                        <Heading title={`Editar ${quotation.folio}`} description={quotation.client?.name ?? ''} />
-                    </div>
+            <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6 lg:p-8">
+                <Heading
+                    title={`Editar ${quotation.folio}`}
+                    description={quotation.client?.name ?? ''}
+                />
 
-                    <QuotationForm
-                        clients={clients}
-                        products={products}
-                        submitUrl={update(quotation.id).url}
-                        method="put"
-                        submitLabel="Guardar cambios"
-                        initialData={{
-                            client_id: String(quotation.client_id),
-                            issue_date: quotation.issue_date,
-                            valid_until: quotation.valid_until ?? '',
-                            tax_rate: quotation.tax_rate,
-                            notes: quotation.notes ?? '',
-                            items: quotation.items.map((item) => ({
-                                product_id: item.product_id ? String(item.product_id) : '',
-                                description: item.description,
-                                quantity: item.quantity,
-                                unit_price: item.unit_price,
-                            })),
-                        }}
-                    />
-                </div>
+                <QuotationForm
+                    clients={clients}
+                    products={products}
+                    submitUrl={update(quotation.id).url}
+                    method="put"
+                    submitLabel="Guardar cambios"
+                    initialData={{
+                        client_id: String(quotation.client_id),
+                        title: quotation.title ?? '',
+                        introduction: quotation.introduction ?? '',
+                        technology: quotation.technology ?? '',
+                        delivery_time: quotation.delivery_time ?? '',
+                        issue_date: quotation.issue_date,
+                        valid_until: quotation.valid_until ?? '',
+                        tax_rate: String(parseFloat(quotation.tax_rate)),
+                        pricing_mode: quotation.pricing_mode,
+                        prices_include_tax: quotation.prices_include_tax,
+                        global_price: quotation.global_price ?? '',
+                        payment_template: quotation.payment_template ?? '',
+                        installments_count: String(
+                            quotation.installments_count ?? 3,
+                        ),
+                        scope: toSectionDrafts(quotation.scope),
+                        conditions: toSectionDrafts(quotation.conditions),
+                        items: quotation.items.map((item, i) => ({
+                            product_id: item.product_id
+                                ? String(item.product_id)
+                                : '',
+                            title: item.title ?? `Etapa ${i + 1}`,
+                            description: item.description,
+                            duration: item.duration ?? '',
+                            quantity: item.quantity,
+                            unit_price: item.unit_price,
+                        })),
+                    }}
+                />
             </div>
         </>
     );
