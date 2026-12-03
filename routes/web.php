@@ -8,6 +8,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\Public\QuotationApprovalController;
 use App\Http\Controllers\QuotationController;
+use App\Http\Controllers\TaxSummaryController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login')->name('home');
@@ -30,6 +31,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('contratos/{contract}/regenerar-pdf', [ContractController::class, 'regeneratePdf'])->name('contratos.regenerar-pdf');
 
     Route::get('pagos', [PaymentController::class, 'index'])->name('pagos.index');
+    Route::get('iva', [TaxSummaryController::class, 'index'])->name('iva.index');
     Route::post('pagos', [PaymentController::class, 'store'])->name('pagos.store');
 
     Route::post('contratos/{contract}/pagos/plantilla', [ContractPaymentController::class, 'generatePlan'])->name('contratos.pagos.plantilla');
