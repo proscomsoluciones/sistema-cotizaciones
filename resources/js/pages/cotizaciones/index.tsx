@@ -156,7 +156,7 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                 <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Folio</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Cliente</TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Cotización / Cliente</TableHead>
                                 <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Fecha</TableHead>
                                 <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</TableHead>
                                 <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Neto</TableHead>
@@ -178,7 +178,19 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                                     <TableCell className="font-bold text-slate-900 dark:text-slate-100">
                                         {quotation.folio}
                                     </TableCell>
-                                    <TableCell className="min-w-36 font-medium whitespace-normal text-slate-700 dark:text-slate-300">{quotation.client.name}</TableCell>
+                                    <TableCell className="min-w-36 whitespace-normal">
+                                        {/* El título identifica la cotización; el cliente va debajo (las antiguas no tienen título) */}
+                                        {quotation.title ? (
+                                            <>
+                                                <Link href={show(quotation.id)} className="font-semibold text-slate-900 hover:underline dark:text-slate-100">
+                                                    {quotation.title}
+                                                </Link>
+                                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{quotation.client.name}</p>
+                                            </>
+                                        ) : (
+                                            <span className="font-medium text-slate-700 dark:text-slate-300">{quotation.client.name}</span>
+                                        )}
+                                    </TableCell>
                                     <TableCell className="text-xs text-slate-500 font-medium">{formatDate(quotation.issue_date)}</TableCell>
                                     <TableCell>
                                         <QuotationStatusBadge status={quotation.status} />
@@ -218,8 +230,8 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                                     <Link href={show(quotation.id)} className="font-bold text-slate-900 hover:underline dark:text-slate-100">
                                         {quotation.folio}
                                     </Link>
-                                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{quotation.client.name}</p>
-                                    {quotation.title && <p className="truncate text-xs text-slate-500">{quotation.title}</p>}
+                                    {quotation.title && <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{quotation.title}</p>}
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{quotation.client.name}</p>
                                 </div>
                                 <QuotationStatusBadge status={quotation.status} />
                             </div>
