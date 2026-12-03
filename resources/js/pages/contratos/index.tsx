@@ -62,7 +62,7 @@ export default function ContractsIndex({ contracts, filters }: Props) {
                     </Button>
                 </form>
 
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
+                <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs lg:block dark:border-slate-800/80">
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
@@ -125,58 +125,67 @@ export default function ContractsIndex({ contracts, filters }: Props) {
                                         {formatCurrency(contract.total_amount)}
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        {contract.payments.length === 0 ? (
-                                            <span className="text-xs text-slate-400">
-                                                Sin plan
-                                            </span>
-                                        ) : contract.pending_total === 0 ? (
-                                            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{' '}
-                                                Pagado
-                                            </span>
-                                        ) : (
-                                            <span className="font-medium text-slate-900 dark:text-slate-100">
-                                                {formatCurrency(
-                                                    contract.pending_total,
-                                                )}
-                                            </span>
-                                        )}
+                                        <PendingBalance contract={contract} />
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-2">
-                                            <Button
-                                                variant="secondary"
-                                                size="sm"
-                                                asChild
-                                                className="gap-1.5 font-medium shadow-2xs"
-                                            >
-                                                <Link href={show(contract.id)}>
-                                                    <Eye className="h-3.5 w-3.5" />{' '}
-                                                    Ver Detalle
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                                className="gap-1.5 shadow-2xs"
-                                            >
-                                                <a
-                                                    href={
-                                                        download(contract.id)
-                                                            .url
-                                                    }
-                                                >
-                                                    <Download className="h-3.5 w-3.5" />{' '}
-                                                    PDF
-                                                </a>
-                                            </Button>
+                                            <ContractActions
+                                                contract={contract}
+                                            />
                                         </div>
                                     </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
+                </div>
+
+                {/* Celular y tablet: una tarjeta por contrato en vez de la tabla */}
+                <div className="grid gap-3 md:grid-cols-2 lg:hidden">
+                    {contracts.data.length === 0 && (
+                        <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 md:col-span-2 dark:border-slate-800/80">
+                            Todavía no se ha generado ningún contrato.
+                        </div>
+                    )}
+                    {contracts.data.map((contract) => (
+                        <div
+                            key={contract.id}
+                            className="space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <Link
+                                        href={show(contract.id)}
+                                        className="font-bold text-slate-900 hover:underline dark:text-slate-100"
+                                    >
+                                        {contract.contract_number}
+                                    </Link>
+                                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        {contract.client?.name}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                        Cotiz. {contract.quotation?.folio} ·{' '}
+                                        {formatDate(contract.start_date)}
+                                        {contract.end_date
+                                            ? ` al ${formatDate(contract.end_date)}`
+                                            : ''}
+                                    </p>
+                                </div>
+                                <p className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
+                                    {formatCurrency(contract.total_amount)}
+                                </p>
+                            </div>
+
+                            <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                                <span>Saldo pendiente</span>
+                                <PendingBalance contract={contract} />
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/60">
+                                <ContractActions contract={contract} />
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
                 <Pagination paginated={contracts} />
@@ -186,3 +195,52 @@ export default function ContractsIndex({ contracts, filters }: Props) {
 }
 
 ContractsIndex.layout = { breadcrumbs };
+
+function PendingBalance({ contract }: { contract: Contract }) {
+    if (contract.payments.length === 0) {
+        return <span className="text-xs text-slate-400">Sin plan</span>;
+    }
+
+    if (contract.pending_total === 0) {
+        return (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{' '}
+                Pagado
+            </span>
+        );
+    }
+
+    return (
+        <span className="font-medium text-slate-900 dark:text-slate-100">
+            {formatCurrency(contract.pending_total)}
+        </span>
+    );
+}
+
+/** Botones de cada contrato: se usan en la tabla (escritorio) y en la tarjeta (celular). */
+function ContractActions({ contract }: { contract: Contract }) {
+    return (
+        <>
+            <Button
+                variant="secondary"
+                size="sm"
+                asChild
+                className="gap-1.5 font-medium shadow-2xs"
+            >
+                <Link href={show(contract.id)}>
+                    <Eye className="h-3.5 w-3.5" /> Ver Detalle
+                </Link>
+            </Button>
+            <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="gap-1.5 shadow-2xs"
+            >
+                <a href={download(contract.id).url}>
+                    <Download className="h-3.5 w-3.5" /> PDF
+                </a>
+            </Button>
+        </>
+    );
+}

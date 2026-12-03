@@ -65,10 +65,10 @@ export default function ProductsIndex({ products, filters }: Props) {
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                 <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Nombre</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">SKU / Código</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Precio Unitario</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Unidad</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</TableHead>
+                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">SKU / Código</TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Precio</TableHead>
+                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Unidad</TableHead>
+                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Estado</TableHead>
                                 <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -82,11 +82,17 @@ export default function ProductsIndex({ products, filters }: Props) {
                             )}
                             {products.data.map((product) => (
                                 <TableRow key={product.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
-                                    <TableCell className="font-semibold text-slate-900 dark:text-slate-100">{product.name}</TableCell>
-                                    <TableCell className="text-xs text-slate-500 font-mono">{product.sku ?? '—'}</TableCell>
+                                    <TableCell className="font-semibold whitespace-normal text-slate-900 dark:text-slate-100">
+                                        {product.name}
+                                        {/* Celular: código, unidad y estado van bajo el nombre (las columnas se ocultan) */}
+                                        <p className="mt-0.5 text-xs font-normal text-slate-500 md:hidden">
+                                            {[product.sku, product.unit, product.active ? 'Activo' : 'Inactivo'].filter(Boolean).join(' · ')}
+                                        </p>
+                                    </TableCell>
+                                    <TableCell className="hidden font-mono text-xs text-slate-500 md:table-cell">{product.sku ?? '—'}</TableCell>
                                     <TableCell className="font-medium text-slate-900 dark:text-slate-100">{formatCurrency(product.unit_price)}</TableCell>
-                                    <TableCell className="text-xs text-slate-500">{product.unit}</TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden text-xs text-slate-500 md:table-cell">{product.unit}</TableCell>
+                                    <TableCell className="hidden md:table-cell">
                                         <Badge variant={product.active ? 'default' : 'secondary'} className={product.active ? 'bg-emerald-500/15 text-emerald-700 border-emerald-300 dark:text-emerald-300' : ''}>
                                             {product.active ? 'Activo' : 'Inactivo'}
                                         </Badge>

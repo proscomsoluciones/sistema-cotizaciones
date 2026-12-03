@@ -126,8 +126,12 @@ export default function ContractShow({ contract }: { contract: Contract }) {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Descripción</TableHead>
-                                    <TableHead>Cantidad</TableHead>
-                                    <TableHead>Precio unitario</TableHead>
+                                    <TableHead className="hidden md:table-cell">
+                                        Cantidad
+                                    </TableHead>
+                                    <TableHead className="hidden md:table-cell">
+                                        Precio unitario
+                                    </TableHead>
                                     <TableHead className="text-right">
                                         Subtotal
                                     </TableHead>
@@ -136,11 +140,14 @@ export default function ContractShow({ contract }: { contract: Contract }) {
                             <TableBody>
                                 {contract.quotation.items.map((item) => (
                                     <TableRow key={item.id}>
-                                        <TableCell>
+                                        {/* En celular la descripción hace salto de línea y se ocultan cantidad y precio */}
+                                        <TableCell className="whitespace-normal">
                                             {item.description}
                                         </TableCell>
-                                        <TableCell>{item.quantity}</TableCell>
-                                        <TableCell>
+                                        <TableCell className="hidden md:table-cell">
+                                            {item.quantity}
+                                        </TableCell>
+                                        <TableCell className="hidden md:table-cell">
                                             {formatCurrency(item.unit_price)}
                                         </TableCell>
                                         <TableCell className="text-right">
@@ -212,7 +219,7 @@ export default function ContractShow({ contract }: { contract: Contract }) {
                             </div>
                         </div>
                     ) : (
-                        <div className="overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border">
+                        <div className="hidden overflow-hidden rounded-xl border border-sidebar-border/70 md:block dark:border-sidebar-border">
                             <Table>
                                 <TableHeader>
                                     <TableRow>
@@ -262,92 +269,61 @@ export default function ContractShow({ contract }: { contract: Contract }) {
                                             </TableCell>
                                             <TableCell>
                                                 <div className="flex justify-end gap-1">
-                                                    {payment.status ===
-                                                    'pending' ? (
-                                                        <>
-                                                            <MarkPaidDialog
-                                                                contractId={
-                                                                    contract.id
-                                                                }
-                                                                payment={
-                                                                    payment
-                                                                }
-                                                                trigger={
-                                                                    <Button
-                                                                        variant="outline"
-                                                                        size="sm"
-                                                                    >
-                                                                        Marcar
-                                                                        pagado
-                                                                    </Button>
-                                                                }
-                                                            />
-                                                            <PaymentFormDialog
-                                                                contractId={
-                                                                    contract.id
-                                                                }
-                                                                payment={
-                                                                    payment
-                                                                }
-                                                                trigger={
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                    >
-                                                                        <Pencil />
-                                                                    </Button>
-                                                                }
-                                                            />
-                                                            <ConfirmDeleteDialog
-                                                                trigger={
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="icon"
-                                                                    >
-                                                                        <Trash2 />
-                                                                    </Button>
-                                                                }
-                                                                title={`Eliminar "${payment.label}"`}
-                                                                description="Esta acción no se puede deshacer."
-                                                                url={
-                                                                    destroyPayment(
-                                                                        [
-                                                                            contract.id,
-                                                                            payment.id,
-                                                                        ],
-                                                                    ).url
-                                                                }
-                                                            />
-                                                        </>
-                                                    ) : (
-                                                        <Button
-                                                            variant="ghost"
-                                                            size="icon"
-                                                            title="Marcar como pendiente"
-                                                            onClick={() =>
-                                                                router.post(
-                                                                    markPending(
-                                                                        [
-                                                                            contract.id,
-                                                                            payment.id,
-                                                                        ],
-                                                                    ).url,
-                                                                    {},
-                                                                    {
-                                                                        preserveScroll: true,
-                                                                    },
-                                                                )
-                                                            }
-                                                        >
-                                                            <RotateCcw />
-                                                        </Button>
-                                                    )}
+                                                    <PlanPaymentActions
+                                                        contractId={contract.id}
+                                                        payment={payment}
+                                                    />
                                                 </div>
                                             </TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
                             </Table>
+                        </div>
+                    )}
+
+                    {/* Celular: una tarjeta por pago del plan en vez de la tabla */}
+                    {contract.payments.length > 0 && (
+                        <div className="space-y-3 md:hidden">
+                            {contract.payments.map((payment) => (
+                                <div
+                                    key={payment.id}
+                                    className="space-y-2 rounded-xl border border-sidebar-border/70 p-4 text-sm dark:border-sidebar-border"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <p className="font-medium">
+                                                {payment.label}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {payment.status === 'paid'
+                                                    ? `Pagado el ${formatDate(payment.paid_at)}${payment.payment_method ? ` · ${PAYMENT_METHOD_LABELS[payment.payment_method]}` : ''}`
+                                                    : `Vence el ${formatDate(payment.due_date)}`}
+                                            </p>
+                                        </div>
+                                        <p className="shrink-0 font-semibold">
+                                            {formatCurrency(
+                                                payment.status === 'paid'
+                                                    ? (payment.paid_amount ??
+                                                          payment.amount)
+                                                    : payment.amount,
+                                            )}
+                                        </p>
+                                    </div>
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <PaymentStatusBadge
+                                            status={payment.status}
+                                            overdue={payment.is_overdue}
+                                        />
+                                        <div className="flex flex-wrap justify-end gap-1">
+                                            <PlanPaymentActions
+                                                contractId={contract.id}
+                                                payment={payment}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     )}
                 </div>
@@ -364,3 +340,64 @@ export default function ContractShow({ contract }: { contract: Contract }) {
 }
 
 ContractShow.layout = { breadcrumbs };
+
+/** Botones de cada pago del plan: se usan en la tabla (escritorio) y en la tarjeta (celular). */
+function PlanPaymentActions({
+    contractId,
+    payment,
+}: {
+    contractId: number;
+    payment: Contract['payments'][number];
+}) {
+    if (payment.status !== 'pending') {
+        return (
+            <Button
+                variant="ghost"
+                size="icon"
+                title="Marcar como pendiente"
+                onClick={() =>
+                    router.post(
+                        markPending([contractId, payment.id]).url,
+                        {},
+                        { preserveScroll: true },
+                    )
+                }
+            >
+                <RotateCcw />
+            </Button>
+        );
+    }
+
+    return (
+        <>
+            <MarkPaidDialog
+                contractId={contractId}
+                payment={payment}
+                trigger={
+                    <Button variant="outline" size="sm">
+                        Marcar pagado
+                    </Button>
+                }
+            />
+            <PaymentFormDialog
+                contractId={contractId}
+                payment={payment}
+                trigger={
+                    <Button variant="ghost" size="icon" title="Editar pago">
+                        <Pencil />
+                    </Button>
+                }
+            />
+            <ConfirmDeleteDialog
+                trigger={
+                    <Button variant="ghost" size="icon" title="Eliminar pago">
+                        <Trash2 />
+                    </Button>
+                }
+                title={`Eliminar "${payment.label}"`}
+                description="Esta acción no se puede deshacer."
+                url={destroyPayment([contractId, payment.id]).url}
+            />
+        </>
+    );
+}

@@ -95,7 +95,7 @@ export default function ClientShow({ client }: { client: Client & { quotations: 
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Folio</TableHead>
-                                    <TableHead>Fecha</TableHead>
+                                    <TableHead className="hidden md:table-cell">Fecha</TableHead>
                                     <TableHead>Estado</TableHead>
                                     <TableHead className="text-right">Total</TableHead>
                                 </TableRow>
@@ -115,7 +115,7 @@ export default function ClientShow({ client }: { client: Client & { quotations: 
                                                 {quotation.folio}
                                             </Link>
                                         </TableCell>
-                                        <TableCell>{quotation.issue_date}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{quotation.issue_date}</TableCell>
                                         <TableCell>
                                             <QuotationStatusBadge status={quotation.status} />
                                         </TableCell>

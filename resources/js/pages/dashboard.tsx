@@ -91,8 +91,8 @@ export default function Dashboard({
                                 <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                     <TableHead className="py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Folio</TableHead>
                                     <TableHead className="py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cliente</TableHead>
-                                    <TableHead className="py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Fecha</TableHead>
-                                    <TableHead className="py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</TableHead>
+                                    <TableHead className="hidden py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Fecha</TableHead>
+                                    <TableHead className="hidden py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Estado</TableHead>
                                     <TableHead className="py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Total</TableHead>
                                 </TableRow>
                             </TableHeader>
@@ -111,9 +111,9 @@ export default function Dashboard({
                                                 {quotation.folio}
                                             </Link>
                                         </TableCell>
-                                        <TableCell className="text-slate-700 dark:text-slate-300">{quotation.client.name}</TableCell>
-                                        <TableCell className="text-slate-500 text-xs">{quotation.issue_date}</TableCell>
-                                        <TableCell>
+                                        <TableCell className="whitespace-normal text-slate-700 dark:text-slate-300">{quotation.client.name}</TableCell>
+                                        <TableCell className="hidden text-xs text-slate-500 md:table-cell">{quotation.issue_date}</TableCell>
+                                        <TableCell className="hidden md:table-cell">
                                             <QuotationStatusBadge status={quotation.status} />
                                         </TableCell>
                                         <TableCell className="text-right font-semibold text-slate-900 dark:text-slate-100">

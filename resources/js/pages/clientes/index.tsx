@@ -63,9 +63,9 @@ export default function ClientsIndex({ clients, filters }: Props) {
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                 <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Nombre / Empresa</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Email</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Teléfono</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Cotizaciones</TableHead>
+                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Email</TableHead>
+                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Teléfono</TableHead>
+                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Cotizaciones</TableHead>
                                 <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -79,14 +79,18 @@ export default function ClientsIndex({ clients, filters }: Props) {
                             )}
                             {clients.data.map((client) => (
                                 <TableRow key={client.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
-                                    <TableCell className="font-semibold">
+                                    <TableCell className="font-semibold whitespace-normal">
                                         <Link href={show(client.id)} className="text-[#0A2540] hover:underline dark:text-blue-400">
                                             {client.name}
                                         </Link>
+                                        {/* Celular: el contacto va bajo el nombre (las columnas se ocultan) */}
+                                        <p className="mt-0.5 text-xs font-normal break-all text-slate-500 md:hidden">
+                                            {[client.email, client.phone].filter(Boolean).join(' · ') || 'Sin contacto'} · {client.quotations_count ?? 0} cotiz.
+                                        </p>
                                     </TableCell>
-                                    <TableCell className="text-slate-600 dark:text-slate-400">{client.email ?? '—'}</TableCell>
-                                    <TableCell className="text-slate-600 dark:text-slate-400">{client.phone ?? '—'}</TableCell>
-                                    <TableCell className="text-slate-600 dark:text-slate-400 font-medium">{client.quotations_count ?? 0}</TableCell>
+                                    <TableCell className="hidden text-slate-600 md:table-cell dark:text-slate-400">{client.email ?? '—'}</TableCell>
+                                    <TableCell className="hidden text-slate-600 md:table-cell dark:text-slate-400">{client.phone ?? '—'}</TableCell>
+                                    <TableCell className="hidden font-medium text-slate-600 md:table-cell dark:text-slate-400">{client.quotations_count ?? 0}</TableCell>
                                     <TableCell className="text-right">
                                         <div className="flex justify-end gap-1.5">
                                             <ClientDialog

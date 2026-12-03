@@ -66,6 +66,46 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
         router.post(send(id).url, {}, { preserveScroll: true, onFinish: () => setSendingId(null) });
     }
 
+    /** Botones de cada cotización: se usan en la tabla (escritorio) y en la tarjeta (celular). */
+    function renderActions(quotation: Quotation) {
+        return (
+            <>
+                {(quotation.status === 'draft' || quotation.status === 'sent') && (
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 shadow-2xs"
+                        disabled={sendingId === quotation.id}
+                        onClick={() => sendQuotation(quotation.id)}
+                    >
+                        {sendingId === quotation.id ? <Spinner className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
+                        {quotation.status === 'sent' ? 'Reenviar' : 'Enviar'}
+                    </Button>
+                )}
+                <Button variant="secondary" size="sm" asChild className="gap-1.5 font-medium shadow-2xs">
+                    <Link href={show(quotation.id)}>
+                        <Eye className="h-3.5 w-3.5" /> Ver Detalle
+                    </Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild className="gap-1.5 shadow-2xs">
+                    <a href={pdf(quotation.id).url} target="_blank" rel="noopener noreferrer">
+                        <Download className="h-3.5 w-3.5" /> PDF
+                    </a>
+                </Button>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    title="Duplicar cotización"
+                    disabled={duplicatingId === quotation.id}
+                    onClick={() => duplicateQuotation(quotation.id)}
+                >
+                    {duplicatingId === quotation.id ? <Spinner className="h-3.5 w-3.5" /> : <CopyPlus className="h-3.5 w-3.5" />}
+                </Button>
+            </>
+        );
+    }
+
     return (
         <>
             <Head title="Cotizaciones" />
@@ -111,7 +151,7 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                     </Select>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
+                <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs xl:block dark:border-slate-800/80">
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
@@ -153,49 +193,52 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                                         {formatCurrency(quotation.total)}
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <div className="flex justify-end gap-2">
-                                            {(quotation.status === 'draft' || quotation.status === 'sent') && (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    className="gap-1.5 shadow-2xs"
-                                                    disabled={sendingId === quotation.id}
-                                                    onClick={() => sendQuotation(quotation.id)}
-                                                >
-                                                    {sendingId === quotation.id ? (
-                                                        <Spinner className="h-3.5 w-3.5" />
-                                                    ) : (
-                                                        <Send className="h-3.5 w-3.5" />
-                                                    )}
-                                                    {quotation.status === 'sent' ? 'Reenviar' : 'Enviar'}
-                                                </Button>
-                                            )}
-                                            <Button variant="secondary" size="sm" asChild className="gap-1.5 shadow-2xs font-medium">
-                                                <Link href={show(quotation.id)}>
-                                                    <Eye className="h-3.5 w-3.5" /> Ver Detalle
-                                                </Link>
-                                            </Button>
-                                            <Button variant="outline" size="sm" asChild className="gap-1.5 shadow-2xs">
-                                                <a href={pdf(quotation.id).url} target="_blank" rel="noopener noreferrer">
-                                                    <Download className="h-3.5 w-3.5" /> PDF
-                                                </a>
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-8 w-8"
-                                                title="Duplicar cotización"
-                                                disabled={duplicatingId === quotation.id}
-                                                onClick={() => duplicateQuotation(quotation.id)}
-                                            >
-                                                {duplicatingId === quotation.id ? <Spinner className="h-3.5 w-3.5" /> : <CopyPlus className="h-3.5 w-3.5" />}
-                                            </Button>
-                                        </div>
+                                        <div className="flex justify-end gap-2">{renderActions(quotation)}</div>
                                     </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
+                </div>
+
+                {/* Celular y tablet: una tarjeta por cotización en vez de la tabla */}
+                <div className="grid gap-3 md:grid-cols-2 xl:hidden">
+                    {quotations.data.length === 0 && (
+                        <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 md:col-span-2 dark:border-slate-800/80">
+                            No hay cotizaciones que coincidan con la búsqueda.
+                        </div>
+                    )}
+                    {quotations.data.map((quotation) => (
+                        <div
+                            key={quotation.id}
+                            className="space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80"
+                        >
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <Link href={show(quotation.id)} className="font-bold text-slate-900 hover:underline dark:text-slate-100">
+                                        {quotation.folio}
+                                    </Link>
+                                    <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{quotation.client.name}</p>
+                                    {quotation.title && <p className="truncate text-xs text-slate-500">{quotation.title}</p>}
+                                </div>
+                                <QuotationStatusBadge status={quotation.status} />
+                            </div>
+
+                            <div className="flex items-end justify-between gap-3 text-xs text-slate-500">
+                                <span>{formatDate(quotation.issue_date)}</span>
+                                <div className="text-right">
+                                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">{formatCurrency(quotation.total)}</p>
+                                    <p>
+                                        Neto {formatCurrency(quotation.subtotal)} · IVA {formatCurrency(quotation.tax_amount)}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/60">
+                                {renderActions(quotation)}
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
                 <Pagination paginated={quotations} />

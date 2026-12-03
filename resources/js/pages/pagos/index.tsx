@@ -221,7 +221,7 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                     </Select>
                 </div>
 
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
+                <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs xl:block dark:border-slate-800/80">
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
@@ -305,54 +305,7 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                                         <TableCell className="text-right">
                                             <div className="flex justify-end gap-1.5">
-                                                {payment.status === 'pending' ? (
-                                                    <>
-                                                        <MarkPaidDialog
-                                                            contractId={payment.contract_id}
-                                                            payment={payment}
-                                                            trigger={
-                                                                <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
-                                                                    <DollarSign className="h-3.5 w-3.5 text-emerald-600" /> Marcar pagado
-                                                                </Button>
-                                                            }
-                                                        />
-                                                        <PaymentFormDialog
-                                                            contractId={payment.contract_id}
-                                                            payment={payment}
-                                                            trigger={
-                                                                <Button variant="ghost" size="icon" className="h-8 w-8">
-                                                                    <Pencil className="h-3.5 w-3.5" />
-                                                                </Button>
-                                                            }
-                                                        />
-                                                        <ConfirmDeleteDialog
-                                                            trigger={
-                                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 hover:text-rose-600">
-                                                                    <Trash2 className="h-3.5 w-3.5" />
-                                                                </Button>
-                                                            }
-                                                            title={`Eliminar "${payment.label}"`}
-                                                            description="Esta acción no se puede deshacer."
-                                                            url={destroyPayment([payment.contract_id, payment.id]).url}
-                                                        />
-                                                    </>
-                                                ) : (
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="h-8 text-xs gap-1 text-slate-500"
-                                                        title="Marcar como pendiente"
-                                                        onClick={() =>
-                                                            router.post(
-                                                                markPending([payment.contract_id, payment.id]).url,
-                                                                {},
-                                                                { preserveScroll: true }
-                                                            )
-                                                        }
-                                                    >
-                                                        <RotateCcw className="h-3.5 w-3.5" /> Deshacer pago
-                                                    </Button>
-                                                )}
+                                                <PaymentActions payment={payment} />
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -362,6 +315,76 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                     </Table>
                 </div>
 
+                {/* Celular y tablet: una tarjeta por pago en vez de la tabla */}
+                <div className="grid gap-3 md:grid-cols-2 xl:hidden">
+                    {payments.data.length === 0 && (
+                        <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 md:col-span-2 dark:border-slate-800/80">
+                            No hay pagos registrados que coincidan con la búsqueda.
+                        </div>
+                    )}
+                    {payments.data.map((payment) => {
+                        const amountDisplay =
+                            payment.status === 'paid' ? (payment.paid_amount ?? payment.amount) : payment.amount;
+
+                        return (
+                            <div
+                                key={payment.id}
+                                className="space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80"
+                            >
+                                <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                            {payment.contract?.client?.name ?? 'Sin cliente'}
+                                        </p>
+                                        <p className="text-sm text-slate-600 dark:text-slate-300">{payment.label}</p>
+                                        {payment.notes && <p className="truncate text-[11px] text-slate-400">{payment.notes}</p>}
+                                    </div>
+                                    <p className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
+                                        {formatCurrency(amountDisplay)}
+                                    </p>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
+                                    <PaymentStatusBadge status={payment.status} overdue={payment.is_overdue} />
+                                    <span>
+                                        {payment.status === 'paid'
+                                            ? `Pagado el ${formatDate(payment.paid_at)}`
+                                            : `Vence el ${formatDate(payment.due_date)}`}
+                                    </span>
+                                    {payment.payment_method && (
+                                        <span>{PAYMENT_METHOD_LABELS[payment.payment_method] ?? payment.payment_method}</span>
+                                    )}
+                                </div>
+
+                                {(payment.contract?.contract_number || payment.contract?.quotation?.folio) && (
+                                    <div className="flex flex-wrap gap-x-3 text-xs">
+                                        {payment.contract?.contract_number && (
+                                            <Link
+                                                href={showContract(payment.contract.id)}
+                                                className="font-medium text-slate-700 hover:underline dark:text-slate-300"
+                                            >
+                                                {payment.contract.contract_number}
+                                            </Link>
+                                        )}
+                                        {payment.contract?.quotation?.folio && (
+                                            <Link
+                                                href={showQuotation(payment.contract.quotation.id)}
+                                                className="text-slate-400 hover:underline"
+                                            >
+                                                Cotiz. {payment.contract.quotation.folio}
+                                            </Link>
+                                        )}
+                                    </div>
+                                )}
+
+                                <div className="flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3 dark:border-slate-800/60">
+                                    <PaymentActions payment={payment} />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+
                 <Pagination paginated={payments} />
             </div>
         </>
@@ -369,3 +392,53 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 }
 
 PagosIndex.layout = { breadcrumbs };
+
+/** Botones de cada pago: se usan en la tabla (escritorio) y en la tarjeta (celular). */
+function PaymentActions({ payment }: { payment: PaymentExtended }) {
+    if (payment.status !== 'pending') {
+        return (
+            <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 gap-1 text-xs text-slate-500"
+                title="Marcar como pendiente"
+                onClick={() => router.post(markPending([payment.contract_id, payment.id]).url, {}, { preserveScroll: true })}
+            >
+                <RotateCcw className="h-3.5 w-3.5" /> Deshacer pago
+            </Button>
+        );
+    }
+
+    return (
+        <>
+            <MarkPaidDialog
+                contractId={payment.contract_id}
+                payment={payment}
+                trigger={
+                    <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
+                        <DollarSign className="h-3.5 w-3.5 text-emerald-600" /> Marcar pagado
+                    </Button>
+                }
+            />
+            <PaymentFormDialog
+                contractId={payment.contract_id}
+                payment={payment}
+                trigger={
+                    <Button variant="ghost" size="icon" className="h-8 w-8" title="Editar pago">
+                        <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                }
+            />
+            <ConfirmDeleteDialog
+                trigger={
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 hover:text-rose-600" title="Eliminar pago">
+                        <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                }
+                title={`Eliminar "${payment.label}"`}
+                description="Esta acción no se puede deshacer."
+                url={destroyPayment([payment.contract_id, payment.id]).url}
+            />
+        </>
+    );
+}
