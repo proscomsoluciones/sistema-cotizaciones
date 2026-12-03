@@ -94,7 +94,7 @@ test('el próximo F29 es el del mes anterior hasta el día 20 y el del mes en cu
     $this->actingAs(User::factory()->create())
         ->get('/iva')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('nextF29.period_label', 'Diciembre 2026')
+            ->where('nextF29.periods.0.label', 'Diciembre 2026')
             ->where('nextF29.due_date', '2027-01-20')
             ->where('nextF29.days_left', 10)
             ->where('nextF29.tax', 19000));
@@ -102,15 +102,54 @@ test('el próximo F29 es el del mes anterior hasta el día 20 y el del mes en cu
     Carbon::setTestNow('2026-12-21');
     $this->get('/iva')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('nextF29.period_label', 'Diciembre 2026')
+            ->where('nextF29.periods.0.label', 'Diciembre 2026')
             ->where('nextF29.due_date', '2027-01-20'));
 
     Carbon::setTestNow('2026-12-15');
     $this->get('/iva')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('nextF29.period_label', 'Noviembre 2026')
+            ->where('nextF29.periods.0.label', 'Noviembre 2026')
             ->where('nextF29.due_date', '2026-12-20')
             ->where('nextF29.count', 0));
+});
+
+test('un mes postergado 2 meses vence junto con el IVA de dos meses después', function () {
+    $contract = contratoConCotizacion(500000, 95000, 595000);
+    pago($contract, 297500, '2026-10-15', '2026-10-10', '101');   // IVA octubre 47.500
+    pago($contract, 119000, '2026-11-20', '2026-11-20', '102');   // IVA noviembre 19.000
+    pago($contract, 119000, '2026-12-03', '2026-12-01', '103');   // IVA diciembre 19.000
+    $user = User::factory()->create();
+
+    // Octubre se posterga 2 meses: pasa del 20-11-2026 al 20-01-2027
+    $this->actingAs($user)
+        ->put('/iva/2026/10/postergacion', ['postponed_months' => 2])
+        ->assertRedirect();
+
+    Carbon::setTestNow('2026-12-03');
+    $this->get('/iva?year=2026')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('months.9.postponed_months', 2)
+            ->where('months.9.f29_due', '2027-01-20')
+            ->where('months.10.f29_due', '2026-12-20')
+            // Hoy (03-12) lo próximo es noviembre, el 20-12
+            ->where('nextF29.due_date', '2026-12-20')
+            ->where('nextF29.tax', 19000)
+            ->has('nextF29.periods', 1));
+
+    Carbon::setTestNow('2026-12-21');
+    $this->get('/iva')
+        ->assertInertia(fn (Assert $page) => $page
+            // Pasado el 20-12: el 20-01 vencen octubre (postergado) y diciembre juntos
+            ->where('nextF29.due_date', '2027-01-20')
+            ->where('nextF29.tax', 66500)
+            ->has('nextF29.periods', 2)
+            ->where('nextF29.periods.0.label', 'Octubre 2026')
+            ->where('nextF29.periods.0.postponed_months', 2)
+            ->where('nextF29.periods.1.label', 'Diciembre 2026'));
+
+    // Más de 2 meses no se permite
+    $this->put('/iva/2026/10/postergacion', ['postponed_months' => 3])
+        ->assertSessionHasErrors('postponed_months');
 });
 
 test('registra y quita la factura de un pago', function () {

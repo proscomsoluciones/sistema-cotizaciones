@@ -32,6 +32,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('pagos', [PaymentController::class, 'index'])->name('pagos.index');
     Route::get('iva', [TaxSummaryController::class, 'index'])->name('iva.index');
+    Route::put('iva/{year}/{month}/postergacion', [TaxSummaryController::class, 'postpone'])
+        ->whereNumber(['year', 'month'])->name('iva.postpone');
     Route::post('pagos', [PaymentController::class, 'store'])->name('pagos.store');
 
     Route::post('contratos/{contract}/pagos/plantilla', [ContractPaymentController::class, 'generatePlan'])->name('contratos.pagos.plantilla');

@@ -1,8 +1,18 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { CalendarClock, FileText, Info, Landmark, Wallet } from 'lucide-react';
+import { useState } from 'react';
 import Heading from '@/components/heading';
 import { InvoiceButton } from '@/components/payment-plan-dialogs';
+import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import {
     Select,
     SelectContent,
@@ -23,7 +33,7 @@ import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import { show as showContract } from '@/routes/contratos';
-import { index as ivaIndex } from '@/routes/iva';
+import { index as ivaIndex, postpone } from '@/routes/iva';
 import type { BreadcrumbItem } from '@/types';
 
 type Amounts = { total: number; net: number; tax: number };
@@ -32,6 +42,7 @@ type MonthRow = Amounts & {
     month: number;
     label: string;
     count: number;
+    postponed_months: number;
     f29_due: string;
 };
 
@@ -51,7 +62,12 @@ type PaymentRow = Amounts & {
 };
 
 type NextF29 = Amounts & {
-    period_label: string;
+    periods: {
+        label: string;
+        postponed_months: number;
+        count: number;
+        tax: number;
+    }[];
     period_year: number;
     period_month: number;
     due_date: string;
@@ -283,9 +299,24 @@ export default function IvaIndex({
                                                 : '—'}
                                         </TableCell>
                                         <TableCell className="text-right text-xs">
-                                            {m.count
-                                                ? formatDate(m.f29_due)
-                                                : '—'}
+                                            {m.count ? (
+                                                <div className="flex flex-col items-end gap-1">
+                                                    <span>
+                                                        {formatDate(m.f29_due)}
+                                                    </span>
+                                                    <PostponedBadge
+                                                        months={
+                                                            m.postponed_months
+                                                        }
+                                                    />
+                                                    <PostponeDialog
+                                                        year={year}
+                                                        row={m}
+                                                    />
+                                                </div>
+                                            ) : (
+                                                '—'
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}
@@ -383,6 +414,8 @@ export default function IvaIndex({
                                                         : 'facturas'}{' '}
                                                     · F29 vence el{' '}
                                                     {formatDate(m.f29_due)}
+                                                    {m.postponed_months > 0 &&
+                                                        ` (postergado ${m.postponed_months} ${m.postponed_months === 1 ? 'mes' : 'meses'})`}
                                                 </TableCell>
                                             </TableRow>
                                             {rows.map((p) => (
@@ -503,6 +536,8 @@ export default function IvaIndex({
                                             <p className="text-xs text-slate-500">
                                                 F29 vence el{' '}
                                                 {formatDate(m.f29_due)}
+                                                {m.postponed_months > 0 &&
+                                                    ` (postergado ${m.postponed_months} ${m.postponed_months === 1 ? 'mes' : 'meses'})`}
                                             </p>
                                         </div>
                                         <div className="grid gap-3 md:grid-cols-2">
@@ -548,6 +583,18 @@ function NextF29Banner({ f29, onOpen }: { f29: NextF29; onOpen: () => void }) {
             : f29.days_left === 1
               ? 'vence mañana'
               : `faltan ${f29.days_left} días`;
+    // Ej.: "IVA de Octubre 2026 (postergado 2 meses) $174.800 + Diciembre 2026 $11.400"
+    const periodsText =
+        f29.count === 0
+            ? `facturas de ${f29.periods.map((p) => p.label).join(' y ')}: no hay facturas registradas`
+            : 'IVA de ' +
+              f29.periods
+                  .filter((p) => p.count > 0)
+                  .map(
+                      (p) =>
+                          `${p.label}${p.postponed_months ? ` (postergado ${p.postponed_months} ${p.postponed_months === 1 ? 'mes' : 'meses'})` : ''} ${formatCurrency(p.tax)}`,
+                  )
+                  .join(' + ');
 
     return (
         <section className="flex flex-col gap-4 rounded-2xl border border-amber-300/80 bg-gradient-to-br from-amber-50 to-orange-50 p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:from-amber-950/30 dark:to-orange-950/20">
@@ -564,10 +611,7 @@ function NextF29Banner({ f29, onOpen }: { f29: NextF29; onOpen: () => void }) {
                     </p>
                     <p className="text-sm text-slate-700 dark:text-slate-300">
                         Hasta el <strong>{formatDate(f29.due_date)}</strong> (
-                        {when}) · facturas de {f29.period_label}
-                        {f29.count
-                            ? ` (${f29.count})`
-                            : ': no hay facturas registradas'}
+                        {when}) · {periodsText}
                     </p>
                 </div>
             </div>
@@ -577,10 +621,102 @@ function NextF29Banner({ f29, onOpen }: { f29: NextF29; onOpen: () => void }) {
                     onClick={onOpen}
                     className="self-start rounded-lg border border-amber-300 bg-white/70 px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-white sm:self-center dark:border-amber-800 dark:bg-transparent dark:text-amber-300"
                 >
-                    Ver facturas de {f29.period_label}
+                    Ver facturas
                 </button>
             )}
         </section>
+    );
+}
+
+function PostponedBadge({ months }: { months: number }) {
+    if (!months) {
+        return null;
+    }
+
+    return (
+        <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">
+            Postergado {months} {months === 1 ? 'mes' : 'meses'}
+        </span>
+    );
+}
+
+/** Posterga el pago del IVA de un mes (0, 1 o 2 meses, como permite el SII). */
+function PostponeDialog({ year, row }: { year: number; row: MonthRow }) {
+    const [open, setOpen] = useState(false);
+    const [months, setMonths] = useState(String(row.postponed_months));
+    const [processing, setProcessing] = useState(false);
+
+    // Vencimiento del F29 con la postergación elegida: día 20, (1 + meses) después del mes de factura
+    const dueFor = (n: number) => {
+        const d = new Date(year, row.month - 1 + 1 + n, 20);
+
+        return `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
+    };
+
+    function save() {
+        setProcessing(true);
+        router.put(
+            postpone([year, row.month]).url,
+            { postponed_months: Number(months) },
+            {
+                preserveScroll: true,
+                onSuccess: () => setOpen(false),
+                onFinish: () => setProcessing(false),
+            },
+        );
+    }
+
+    return (
+        <Dialog
+            open={open}
+            onOpenChange={(value) => {
+                setOpen(value);
+
+                if (value) {
+                    setMonths(String(row.postponed_months));
+                }
+            }}
+        >
+            <DialogTrigger asChild>
+                <button
+                    type="button"
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-[11px] font-medium text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline dark:hover:text-slate-200"
+                >
+                    Postergar
+                </button>
+            </DialogTrigger>
+            <DialogContent onClick={(e) => e.stopPropagation()}>
+                <DialogTitle>
+                    Postergar IVA de {row.label} {year}
+                </DialogTitle>
+                <DialogDescription>
+                    IVA del mes: {formatCurrency(row.tax)}. Sin postergar vence
+                    el {dueFor(0)}.
+                </DialogDescription>
+                <Select value={months} onValueChange={setMonths}>
+                    <SelectTrigger className="w-full">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="0">
+                            Sin postergar · vence el {dueFor(0)}
+                        </SelectItem>
+                        <SelectItem value="1">
+                            Postergado 1 mes · vence el {dueFor(1)}
+                        </SelectItem>
+                        <SelectItem value="2">
+                            Postergado 2 meses · vence el {dueFor(2)}
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <DialogFooter>
+                    <Button onClick={save} disabled={processing}>
+                        Guardar
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }
 

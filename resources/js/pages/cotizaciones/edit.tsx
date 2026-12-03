@@ -61,8 +61,9 @@ export default function QuotationEdit({
                             title: item.title ?? `Etapa ${i + 1}`,
                             description: item.description,
                             duration: item.duration ?? '',
-                            quantity: item.quantity,
-                            unit_price: item.unit_price,
+                            // "12.00" → "12" y "60000.00" → "60000" (sin decimales de más)
+                            quantity: String(parseFloat(item.quantity)),
+                            unit_price: String(parseFloat(item.unit_price)),
                         })),
                     }}
                 />

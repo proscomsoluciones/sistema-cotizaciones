@@ -635,10 +635,10 @@ export default function QuotationForm({
                                     />
                                 </div>
 
-                                <div className="mt-3 flex flex-wrap items-end gap-3">
+                                <div className="mt-3 flex flex-wrap items-end gap-x-3 gap-y-2">
                                     {!isGlobal && (
                                         <>
-                                            <div className="grid w-48 gap-1">
+                                            <div className="grid min-w-0 flex-1 basis-56 gap-1">
                                                 <span className="text-[11px] text-slate-500">
                                                     Desde el catálogo (opcional)
                                                 </span>
@@ -651,8 +651,22 @@ export default function QuotationForm({
                                                         )
                                                     }
                                                 >
-                                                    <SelectTrigger className="h-8 w-full text-xs">
-                                                        <SelectValue placeholder="Catálogo" />
+                                                    <SelectTrigger
+                                                        className="h-8 w-full min-w-0 text-xs"
+                                                        title={
+                                                            products.find(
+                                                                (p) =>
+                                                                    String(
+                                                                        p.id,
+                                                                    ) ===
+                                                                    item.product_id,
+                                                            )?.name
+                                                        }
+                                                    >
+                                                        {/* Nombres largos se recortan con "…" en vez de taparle el campo de al lado */}
+                                                        <span className="min-w-0 flex-1 truncate text-left">
+                                                            <SelectValue placeholder="Catálogo" />
+                                                        </span>
                                                     </SelectTrigger>
                                                     <SelectContent>
                                                         {products.map(
@@ -674,7 +688,7 @@ export default function QuotationForm({
                                                     </SelectContent>
                                                 </Select>
                                             </div>
-                                            <div className="grid w-20 gap-1">
+                                            <div className="grid w-24 gap-1">
                                                 <span className="text-[11px] text-slate-500">
                                                     Cantidad
                                                 </span>
@@ -692,7 +706,7 @@ export default function QuotationForm({
                                                     className="h-8 text-sm"
                                                 />
                                             </div>
-                                            <div className="grid w-32 gap-1">
+                                            <div className="grid w-36 gap-1">
                                                 <span className="text-[11px] text-slate-500">
                                                     {priceLabel}
                                                 </span>
@@ -710,7 +724,7 @@ export default function QuotationForm({
                                                     className="h-8 text-sm"
                                                 />
                                             </div>
-                                            <div className="flex gap-4 pb-1.5 text-xs text-slate-500">
+                                            <div className="flex basis-full flex-wrap gap-x-4 gap-y-1 rounded-lg bg-slate-50 px-3 py-1.5 text-xs text-slate-500 sm:basis-auto dark:bg-slate-900/50">
                                                 <span>
                                                     Neto{' '}
                                                     <strong className="text-slate-800 dark:text-slate-200">
