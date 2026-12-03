@@ -249,7 +249,7 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                                 return (
                                     <TableRow key={payment.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
-                                        <TableCell className="font-semibold text-slate-900 dark:text-slate-100">
+                                        <TableCell className="min-w-36 font-semibold whitespace-normal text-slate-900 dark:text-slate-100">
                                             {payment.contract?.client?.name ?? 'Sin cliente'}
                                         </TableCell>
 
@@ -274,14 +274,14 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                                             </div>
                                         </TableCell>
 
-                                        <TableCell className="font-medium text-slate-700 dark:text-slate-300">
+                                        <TableCell className="min-w-40 font-medium whitespace-normal text-slate-700 dark:text-slate-300">
                                             {payment.label}
                                             {payment.notes && (
                                                 <p className="text-[11px] text-slate-400 truncate max-w-xs">{payment.notes}</p>
                                             )}
                                         </TableCell>
 
-                                        <TableCell className="text-xs font-medium text-slate-500">
+                                        <TableCell className="min-w-24 text-xs font-medium whitespace-normal text-slate-500">
                                             {payment.status === 'paid' ? (
                                                 <span>Pagado el {formatDate(payment.paid_at)}</span>
                                             ) : (

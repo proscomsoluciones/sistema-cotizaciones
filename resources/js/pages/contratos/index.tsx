@@ -109,7 +109,7 @@ export default function ContractsIndex({ contracts, filters }: Props) {
                                     <TableCell className="font-bold text-slate-900 dark:text-slate-100">
                                         {contract.contract_number}
                                     </TableCell>
-                                    <TableCell className="font-medium text-slate-700 dark:text-slate-300">
+                                    <TableCell className="min-w-36 font-medium whitespace-normal text-slate-700 dark:text-slate-300">
                                         {contract.client?.name}
                                     </TableCell>
                                     <TableCell className="text-xs text-slate-500">

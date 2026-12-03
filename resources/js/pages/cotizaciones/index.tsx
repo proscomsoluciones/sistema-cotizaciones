@@ -178,7 +178,7 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                                     <TableCell className="font-bold text-slate-900 dark:text-slate-100">
                                         {quotation.folio}
                                     </TableCell>
-                                    <TableCell className="font-medium text-slate-700 dark:text-slate-300">{quotation.client.name}</TableCell>
+                                    <TableCell className="min-w-36 font-medium whitespace-normal text-slate-700 dark:text-slate-300">{quotation.client.name}</TableCell>
                                     <TableCell className="text-xs text-slate-500 font-medium">{formatDate(quotation.issue_date)}</TableCell>
                                     <TableCell>
                                         <QuotationStatusBadge status={quotation.status} />
