@@ -7,7 +7,7 @@ import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import { GlobalPaymentDialog } from '@/components/global-payment-dialog';
 import Heading from '@/components/heading';
 import Pagination from '@/components/pagination';
-import { MarkPaidDialog, PaymentFormDialog } from '@/components/payment-plan-dialogs';
+import { InvoiceButton, MarkPaidDialog, PaymentFormDialog } from '@/components/payment-plan-dialogs';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -395,6 +395,15 @@ PagosIndex.layout = { breadcrumbs };
 
 /** Botones de cada pago: se usan en la tabla (escritorio) y en la tarjeta (celular). */
 function PaymentActions({ payment }: { payment: PaymentExtended }) {
+    return (
+        <>
+            <InvoiceButton contractId={payment.contract_id} payment={payment} />
+            <StatusActions payment={payment} />
+        </>
+    );
+}
+
+function StatusActions({ payment }: { payment: PaymentExtended }) {
     if (payment.status !== 'pending') {
         return (
             <Button

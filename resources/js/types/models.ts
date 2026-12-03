@@ -71,6 +71,8 @@ export type ContractPayment = {
     is_overdue: boolean;
     paid_at: string | null;
     paid_amount: string | null;
+    invoice_number: string | null;
+    invoice_date: string | null;
     payment_method: PaymentMethod | null;
     notes: string | null;
     order: number;

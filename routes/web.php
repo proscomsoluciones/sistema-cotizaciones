@@ -38,6 +38,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('contratos/{contract}/pagos', [ContractPaymentController::class, 'store'])->name('contratos.pagos.store');
     Route::put('contratos/{contract}/pagos/{payment}', [ContractPaymentController::class, 'update'])->name('contratos.pagos.update');
     Route::delete('contratos/{contract}/pagos/{payment}', [ContractPaymentController::class, 'destroy'])->name('contratos.pagos.destroy');
+    Route::put('contratos/{contract}/pagos/{payment}/factura', [ContractPaymentController::class, 'updateInvoice'])->name('contratos.pagos.factura');
     Route::post('contratos/{contract}/pagos/{payment}/marcar-pagado', [ContractPaymentController::class, 'markPaid'])->name('contratos.pagos.marcar-pagado');
     Route::post('contratos/{contract}/pagos/{payment}/marcar-pendiente', [ContractPaymentController::class, 'markPending'])->name('contratos.pagos.marcar-pendiente');
 });

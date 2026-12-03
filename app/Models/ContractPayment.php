@@ -23,6 +23,8 @@ class ContractPayment extends Model
         'status',
         'paid_at',
         'paid_amount',
+        'invoice_number',
+        'invoice_date',
         'payment_method',
         'notes',
         'order',
@@ -37,6 +39,7 @@ class ContractPayment extends Model
             'paid_amount' => 'decimal:2',
             'due_date' => 'date:Y-m-d',
             'paid_at' => 'date:Y-m-d',
+            'invoice_date' => 'date:Y-m-d',
         ];
     }
 

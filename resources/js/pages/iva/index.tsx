@@ -1,6 +1,14 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Info, Landmark, Receipt, Wallet } from 'lucide-react';
+import {
+    AlertTriangle,
+    CalendarClock,
+    FileText,
+    Info,
+    Landmark,
+    Wallet,
+} from 'lucide-react';
 import Heading from '@/components/heading';
+import { InvoiceButton } from '@/components/payment-plan-dialogs';
 import { Card } from '@/components/ui/card';
 import {
     Select,
@@ -27,26 +35,46 @@ import type { BreadcrumbItem } from '@/types';
 
 type Amounts = { total: number; net: number; tax: number };
 
-type MonthRow = Amounts & { month: number; label: string; count: number };
+type MonthRow = Amounts & {
+    month: number;
+    label: string;
+    count: number;
+    f29_due: string;
+};
 
 type PaymentRow = Amounts & {
     id: number;
-    paid_at: string | null;
     label: string;
+    status: 'paid' | 'pending';
+    paid_at: string | null;
     payment_method: string | null;
+    invoice_number: string | null;
+    invoice_date: string | null;
+    month: number | null;
     client: string | null;
     contract_id: number | null;
     contract_number: string | null;
     quotation_folio: string | null;
 };
 
+type NextF29 = Amounts & {
+    period_label: string;
+    period_year: number;
+    period_month: number;
+    due_date: string;
+    days_left: number;
+    count: number;
+};
+
 type Props = {
+    nextF29: NextF29;
     year: number;
     month: number;
     years: number[];
     months: MonthRow[];
     totals: Amounts & { count: number };
     payments: PaymentRow[];
+    withoutInvoice: PaymentRow[];
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -57,16 +85,26 @@ const HEAD =
     'py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500';
 
 export default function IvaIndex({
+    nextF29,
     year,
     month,
     years,
     months,
     totals,
     payments,
+    withoutInvoice,
 }: Props) {
     const selected = month ? months.find((m) => m.month === month) : null;
     const periodLabel = selected ? `${selected.label} ${year}` : `Año ${year}`;
     const periodAmounts: Amounts = selected ?? totals;
+
+    // Detalle agrupado por mes de factura (solo meses con facturas), en orden cronológico
+    const groups = months
+        .map((m) => ({
+            month: m,
+            rows: payments.filter((p) => p.month === m.month),
+        }))
+        .filter((g) => g.rows.length > 0);
 
     function go(next: { year?: number; month?: number }) {
         router.get(
@@ -84,7 +122,7 @@ export default function IvaIndex({
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <Heading
                         title="IVA y Neto"
-                        description="De lo que se ha cobrado: cuánto queda para la empresa (neto) y cuánto IVA hay que pagar"
+                        description="Por fecha de factura: cuánto queda para la empresa (neto), cuánto IVA hay que pagar y cuándo vence el F29"
                     />
                     <div className="flex flex-wrap gap-2">
                         <Select
@@ -126,13 +164,27 @@ export default function IvaIndex({
                     </div>
                 </div>
 
+                <NextF29Banner
+                    f29={nextF29}
+                    onOpen={() =>
+                        go({
+                            year: nextF29.period_year,
+                            month: nextF29.period_month,
+                        })
+                    }
+                />
+
+                {withoutInvoice.length > 0 && (
+                    <WithoutInvoiceSection rows={withoutInvoice} />
+                )}
+
                 {/* Totales del período elegido */}
                 <div className="grid gap-4 sm:grid-cols-3">
                     <SummaryCard
-                        title={`Cobrado · ${periodLabel}`}
+                        title={`Facturado · ${periodLabel}`}
                         value={periodAmounts.total}
-                        hint="Lo que entró, con IVA incluido"
-                        icon={<Receipt className="h-5 w-5" />}
+                        hint="Total de las facturas, con IVA incluido"
+                        icon={<FileText className="h-5 w-5" />}
                         iconClass="from-slate-600 to-slate-800"
                     />
                     <SummaryCard
@@ -148,7 +200,7 @@ export default function IvaIndex({
                         value={periodAmounts.tax}
                         hint={
                             selected
-                                ? 'Se declara en el F29 del mes siguiente'
+                                ? `F29: vence el ${formatDate(selected.f29_due)}`
                                 : 'Suma del IVA de los meses del año'
                         }
                         icon={<Landmark className="h-5 w-5" />}
@@ -157,10 +209,10 @@ export default function IvaIndex({
                     />
                 </div>
 
-                {/* Resumen por mes */}
+                {/* Resumen por mes de factura */}
                 <section className="space-y-3">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                        Resumen por mes · {year}
+                        IVA por mes de factura · {year}
                     </h2>
                     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
                         <Table>
@@ -170,21 +222,24 @@ export default function IvaIndex({
                                     <TableHead
                                         className={cn(
                                             HEAD,
-                                            'hidden text-right sm:table-cell',
+                                            'hidden text-right md:table-cell',
                                         )}
                                     >
-                                        Pagos
+                                        Facturas
+                                    </TableHead>
+                                    <TableHead
+                                        className={cn(
+                                            HEAD,
+                                            'hidden text-right md:table-cell',
+                                        )}
+                                    >
+                                        Facturado
                                     </TableHead>
                                     <TableHead
                                         className={cn(
                                             HEAD,
                                             'hidden text-right sm:table-cell',
                                         )}
-                                    >
-                                        Cobrado
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(HEAD, 'text-right')}
                                     >
                                         Neto
                                     </TableHead>
@@ -193,13 +248,25 @@ export default function IvaIndex({
                                     >
                                         IVA
                                     </TableHead>
+                                    <TableHead
+                                        className={cn(HEAD, 'text-right')}
+                                    >
+                                        F29 vence
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {months.map((m) => (
                                     <TableRow
                                         key={m.month}
-                                        onClick={() => go({ month: m.month })}
+                                        onClick={() =>
+                                            go({
+                                                month:
+                                                    m.month === month
+                                                        ? 0
+                                                        : m.month,
+                                            })
+                                        }
                                         className={cn(
                                             'cursor-pointer transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50',
                                             m.month === month &&
@@ -210,15 +277,15 @@ export default function IvaIndex({
                                         <TableCell className="font-medium">
                                             {m.label}
                                         </TableCell>
-                                        <TableCell className="hidden text-right sm:table-cell">
+                                        <TableCell className="hidden text-right md:table-cell">
                                             {m.count || '—'}
                                         </TableCell>
-                                        <TableCell className="hidden text-right sm:table-cell">
+                                        <TableCell className="hidden text-right md:table-cell">
                                             {m.count
                                                 ? formatCurrency(m.total)
                                                 : '—'}
                                         </TableCell>
-                                        <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
+                                        <TableCell className="hidden text-right font-medium text-emerald-700 sm:table-cell dark:text-emerald-400">
                                             {m.count
                                                 ? formatCurrency(m.net)
                                                 : '—'}
@@ -228,52 +295,61 @@ export default function IvaIndex({
                                                 ? formatCurrency(m.tax)
                                                 : '—'}
                                         </TableCell>
+                                        <TableCell className="text-right text-xs">
+                                            {m.count
+                                                ? formatDate(m.f29_due)
+                                                : '—'}
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>
                             <TableFooter>
                                 <TableRow className="font-semibold">
                                     <TableCell>Total {year}</TableCell>
-                                    <TableCell className="hidden text-right sm:table-cell">
+                                    <TableCell className="hidden text-right md:table-cell">
                                         {totals.count}
                                     </TableCell>
-                                    <TableCell className="hidden text-right sm:table-cell">
+                                    <TableCell className="hidden text-right md:table-cell">
                                         {formatCurrency(totals.total)}
                                     </TableCell>
-                                    <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
+                                    <TableCell className="hidden text-right text-emerald-700 sm:table-cell dark:text-emerald-400">
                                         {formatCurrency(totals.net)}
                                     </TableCell>
                                     <TableCell className="text-right text-amber-700 dark:text-amber-400">
                                         {formatCurrency(totals.tax)}
                                     </TableCell>
+                                    <TableCell />
                                 </TableRow>
                             </TableFooter>
                         </Table>
                     </div>
                     <p className="text-xs text-slate-500">
-                        Toca un mes para ver el detalle de sus pagos.
+                        Toca un mes para ver solo sus facturas; tócalo de nuevo
+                        para volver a todo el año.
                     </p>
                 </section>
 
-                {/* Detalle de pagos del período */}
+                {/* Detalle de cada factura, agrupado por mes con su subtotal */}
                 <section className="space-y-3">
                     <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                        Pagos recibidos · {periodLabel}
+                        Detalle de facturas · {periodLabel}
                     </h2>
 
-                    {payments.length === 0 ? (
+                    {groups.length === 0 ? (
                         <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 dark:border-slate-800/80">
-                            No hay pagos recibidos en este período.
+                            No hay facturas registradas en este período.
+                            Regístralas con el botón <strong>Factura</strong> de
+                            cada pago.
                         </div>
                     ) : (
                         <>
-                            {/* Escritorio: tabla */}
+                            {/* Escritorio: una tabla con un bloque por mes */}
                             <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs lg:block dark:border-slate-800/80">
                                 <Table>
                                     <TableHeader>
                                         <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                             <TableHead className={HEAD}>
-                                                Fecha
+                                                Factura
                                             </TableHead>
                                             <TableHead className={HEAD}>
                                                 Cliente
@@ -287,7 +363,7 @@ export default function IvaIndex({
                                                     'text-right',
                                                 )}
                                             >
-                                                Cobrado
+                                                Total
                                             </TableHead>
                                             <TableHead
                                                 className={cn(
@@ -307,78 +383,148 @@ export default function IvaIndex({
                                             </TableHead>
                                         </TableRow>
                                     </TableHeader>
-                                    <TableBody>
-                                        {payments.map((p) => (
-                                            <TableRow key={p.id}>
-                                                <TableCell className="text-xs text-slate-500">
-                                                    {formatDate(p.paid_at)}
-                                                </TableCell>
-                                                <TableCell className="min-w-36 font-medium whitespace-normal">
-                                                    {p.client ?? 'Sin cliente'}
-                                                    <ContractLink payment={p} />
-                                                </TableCell>
-                                                <TableCell className="min-w-40 whitespace-normal text-slate-600 dark:text-slate-300">
-                                                    {p.label}
-                                                </TableCell>
-                                                <TableCell className="text-right">
-                                                    {formatCurrency(p.total)}
-                                                </TableCell>
-                                                <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
-                                                    {formatCurrency(p.net)}
-                                                </TableCell>
-                                                <TableCell className="text-right font-medium text-amber-700 dark:text-amber-400">
-                                                    {formatCurrency(p.tax)}
+                                    {groups.map(({ month: m, rows }) => (
+                                        <TableBody key={m.month}>
+                                            <TableRow className="bg-slate-50/60 hover:bg-slate-50/60 dark:bg-slate-900/40">
+                                                <TableCell
+                                                    colSpan={6}
+                                                    className="py-2 text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300"
+                                                >
+                                                    {m.label} {year} · {m.count}{' '}
+                                                    {m.count === 1
+                                                        ? 'factura'
+                                                        : 'facturas'}{' '}
+                                                    · F29 vence el{' '}
+                                                    {formatDate(m.f29_due)}
                                                 </TableCell>
                                             </TableRow>
-                                        ))}
-                                    </TableBody>
+                                            {rows.map((p) => (
+                                                <TableRow key={p.id}>
+                                                    <TableCell className="text-xs">
+                                                        <span className="font-medium text-slate-800 dark:text-slate-200">
+                                                            N°{' '}
+                                                            {p.invoice_number ||
+                                                                's/n'}
+                                                        </span>
+                                                        <span className="block text-slate-500">
+                                                            {formatDate(
+                                                                p.invoice_date,
+                                                            )}
+                                                        </span>
+                                                        {p.contract_id && (
+                                                            <div className="mt-1">
+                                                                <InvoiceButton
+                                                                    contractId={
+                                                                        p.contract_id
+                                                                    }
+                                                                    payment={p}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell className="min-w-36 font-medium whitespace-normal">
+                                                        {p.client ??
+                                                            'Sin cliente'}
+                                                        <ContractLink
+                                                            payment={p}
+                                                        />
+                                                    </TableCell>
+                                                    <TableCell className="min-w-40 whitespace-normal text-slate-600 dark:text-slate-300">
+                                                        {p.label}
+                                                        <CollectionStatus
+                                                            payment={p}
+                                                        />
+                                                    </TableCell>
+                                                    <TableCell className="text-right">
+                                                        {formatCurrency(
+                                                            p.total,
+                                                        )}
+                                                    </TableCell>
+                                                    <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
+                                                        {formatCurrency(p.net)}
+                                                    </TableCell>
+                                                    <TableCell className="text-right font-medium text-amber-700 dark:text-amber-400">
+                                                        {formatCurrency(p.tax)}
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                            <TableRow className="border-b-2 border-slate-200 font-semibold hover:bg-transparent dark:border-slate-700">
+                                                <TableCell
+                                                    colSpan={3}
+                                                    className="text-right text-xs text-slate-500 uppercase"
+                                                >
+                                                    Subtotal {m.label}
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    {formatCurrency(m.total)}
+                                                </TableCell>
+                                                <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
+                                                    {formatCurrency(m.net)}
+                                                </TableCell>
+                                                <TableCell className="text-right text-amber-700 dark:text-amber-400">
+                                                    {formatCurrency(m.tax)}
+                                                </TableCell>
+                                            </TableRow>
+                                        </TableBody>
+                                    ))}
+                                    {groups.length > 1 && (
+                                        <TableFooter>
+                                            <TableRow className="font-semibold">
+                                                <TableCell
+                                                    colSpan={3}
+                                                    className="text-right text-xs uppercase"
+                                                >
+                                                    Total {year}
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    {formatCurrency(
+                                                        totals.total,
+                                                    )}
+                                                </TableCell>
+                                                <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
+                                                    {formatCurrency(totals.net)}
+                                                </TableCell>
+                                                <TableCell className="text-right text-amber-700 dark:text-amber-400">
+                                                    {formatCurrency(totals.tax)}
+                                                </TableCell>
+                                            </TableRow>
+                                        </TableFooter>
+                                    )}
                                 </Table>
                             </div>
 
-                            {/* Celular y tablet: tarjetas */}
-                            <div className="grid gap-3 md:grid-cols-2 lg:hidden">
-                                {payments.map((p) => (
-                                    <div
-                                        key={p.id}
-                                        className="space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80"
-                                    >
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div className="min-w-0">
-                                                <p className="font-semibold text-slate-900 dark:text-slate-100">
-                                                    {p.client ?? 'Sin cliente'}
-                                                </p>
-                                                <p className="text-sm text-slate-600 dark:text-slate-300">
-                                                    {p.label}
+                            {/* Celular y tablet: un bloque por mes con tarjetas */}
+                            <div className="space-y-5 lg:hidden">
+                                {groups.map(({ month: m, rows }) => (
+                                    <div key={m.month} className="space-y-3">
+                                        <div className="border-b border-slate-200 pb-1 dark:border-slate-700">
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                                                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                                    {m.label} {year}
                                                 </p>
                                                 <p className="text-xs text-slate-500">
-                                                    {formatDate(p.paid_at)}
-                                                    <ContractLink
-                                                        payment={p}
-                                                        inline
-                                                    />
+                                                    Neto{' '}
+                                                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                                        {formatCurrency(m.net)}
+                                                    </span>
+                                                    {' · '}IVA{' '}
+                                                    <span className="font-semibold text-amber-700 dark:text-amber-400">
+                                                        {formatCurrency(m.tax)}
+                                                    </span>
                                                 </p>
                                             </div>
-                                            <p className="shrink-0 font-semibold">
-                                                {formatCurrency(p.total)}
+                                            <p className="text-xs text-slate-500">
+                                                F29 vence el{' '}
+                                                {formatDate(m.f29_due)}
                                             </p>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800/60">
-                                            <div>
-                                                <p className="text-xs text-slate-500">
-                                                    Neto
-                                                </p>
-                                                <p className="font-semibold text-emerald-700 dark:text-emerald-400">
-                                                    {formatCurrency(p.net)}
-                                                </p>
-                                            </div>
-                                            <div className="text-right">
-                                                <p className="text-xs text-slate-500">
-                                                    IVA
-                                                </p>
-                                                <p className="font-semibold text-amber-700 dark:text-amber-400">
-                                                    {formatCurrency(p.tax)}
-                                                </p>
-                                            </div>
+                                        <div className="grid gap-3 md:grid-cols-2">
+                                            {rows.map((p) => (
+                                                <PaymentCard
+                                                    key={p.id}
+                                                    payment={p}
+                                                />
+                                            ))}
                                         </div>
                                     </div>
                                 ))}
@@ -390,12 +536,14 @@ export default function IvaIndex({
                 <div className="flex gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/60 p-4 text-sm text-slate-600 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-300">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
                     <p>
-                        Se calcula sobre los <strong>pagos recibidos</strong>{' '}
-                        (por fecha de pago), separando el neto y el IVA según la
-                        cotización de cada contrato. Es una referencia: el IVA a
-                        declarar en el F29 se basa en las facturas emitidas y se
-                        le descuenta el IVA de las compras (crédito fiscal), que
-                        este sistema no registra.
+                        El IVA se agrupa por la{' '}
+                        <strong>fecha de factura</strong> de cada pago y se
+                        declara en el F29 del mes siguiente (con factura
+                        electrónica vence el día 20). El neto y el IVA se
+                        separan según la cotización de cada contrato. Es una
+                        referencia: al IVA de las ventas se le descuenta el IVA
+                        de las compras (crédito fiscal), que este sistema no
+                        registra.
                     </p>
                 </div>
             </div>
@@ -404,6 +552,162 @@ export default function IvaIndex({
 }
 
 IvaIndex.layout = { breadcrumbs };
+
+/** Lo próximo que hay que pagar: IVA del mes de facturas que vence el próximo día 20. */
+function NextF29Banner({ f29, onOpen }: { f29: NextF29; onOpen: () => void }) {
+    const when =
+        f29.days_left === 0
+            ? 'vence hoy'
+            : f29.days_left === 1
+              ? 'vence mañana'
+              : `faltan ${f29.days_left} días`;
+
+    return (
+        <section className="flex flex-col gap-4 rounded-2xl border border-amber-300/80 bg-gradient-to-br from-amber-50 to-orange-50 p-5 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-amber-900/60 dark:from-amber-950/30 dark:to-orange-950/20">
+            <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs">
+                    <CalendarClock className="h-5 w-5" />
+                </div>
+                <div>
+                    <p className="text-xs font-semibold tracking-wider text-amber-800 uppercase dark:text-amber-300">
+                        Próximo pago de IVA (F29)
+                    </p>
+                    <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                        {formatCurrency(f29.tax)}
+                    </p>
+                    <p className="text-sm text-slate-700 dark:text-slate-300">
+                        Hasta el <strong>{formatDate(f29.due_date)}</strong> (
+                        {when}) · facturas de {f29.period_label}
+                        {f29.count
+                            ? ` (${f29.count})`
+                            : ': no hay facturas registradas'}
+                    </p>
+                </div>
+            </div>
+            {f29.count > 0 && (
+                <button
+                    type="button"
+                    onClick={onOpen}
+                    className="self-start rounded-lg border border-amber-300 bg-white/70 px-3 py-1.5 text-sm font-medium text-amber-800 hover:bg-white sm:self-center dark:border-amber-800 dark:bg-transparent dark:text-amber-300"
+                >
+                    Ver facturas de {f29.period_label}
+                </button>
+            )}
+        </section>
+    );
+}
+
+/** Pagos ya cobrados que todavía no tienen factura registrada. */
+function WithoutInvoiceSection({ rows }: { rows: PaymentRow[] }) {
+    const total = rows.reduce((sum, p) => sum + p.total, 0);
+
+    return (
+        <section className="space-y-3 rounded-2xl border border-amber-300/70 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
+            <div className="flex items-start gap-3">
+                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <div>
+                    <h2 className="font-semibold text-slate-900 dark:text-slate-100">
+                        {rows.length}{' '}
+                        {rows.length === 1
+                            ? 'pago cobrado sin factura registrada'
+                            : 'pagos cobrados sin factura registrada'}{' '}
+                        · {formatCurrency(total)}
+                    </h2>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                        Registra el N° y la fecha de cada factura para que su
+                        IVA aparezca en el mes que corresponde.
+                    </p>
+                </div>
+            </div>
+            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+                {rows.map((p) => (
+                    <div
+                        key={p.id}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-amber-200/70 bg-card p-3 dark:border-amber-900/50"
+                    >
+                        <div className="min-w-0 text-sm">
+                            <p className="font-medium text-slate-900 dark:text-slate-100">
+                                {p.client ?? 'Sin cliente'}
+                            </p>
+                            <p className="text-slate-600 dark:text-slate-300">
+                                {p.label}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                                Cobrado el {formatDate(p.paid_at)} ·{' '}
+                                {formatCurrency(p.total)}
+                            </p>
+                        </div>
+                        {p.contract_id && (
+                            <InvoiceButton
+                                contractId={p.contract_id}
+                                payment={p}
+                            />
+                        )}
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+function PaymentCard({ payment: p }: { payment: PaymentRow }) {
+    return (
+        <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                        {p.client ?? 'Sin cliente'}
+                    </p>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                        {p.label}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                        Factura N° {p.invoice_number || 's/n'} ·{' '}
+                        {formatDate(p.invoice_date)}
+                        <ContractLink payment={p} inline />
+                    </p>
+                    <CollectionStatus payment={p} />
+                </div>
+                <p className="shrink-0 font-semibold">
+                    {formatCurrency(p.total)}
+                </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-slate-100 pt-3 text-sm dark:border-slate-800/60">
+                <div>
+                    <p className="text-xs text-slate-500">Neto</p>
+                    <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        {formatCurrency(p.net)}
+                    </p>
+                </div>
+                <div className="text-right">
+                    <p className="text-xs text-slate-500">IVA</p>
+                    <p className="font-semibold text-amber-700 dark:text-amber-400">
+                        {formatCurrency(p.tax)}
+                    </p>
+                </div>
+            </div>
+            {p.contract_id && (
+                <div className="border-t border-slate-100 pt-3 dark:border-slate-800/60">
+                    <InvoiceButton contractId={p.contract_id} payment={p} />
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** Si la factura ya se cobró o todavía está por cobrar. */
+function CollectionStatus({ payment }: { payment: PaymentRow }) {
+    return payment.status === 'paid' ? (
+        <span className="mt-0.5 block text-xs text-emerald-700 dark:text-emerald-400">
+            Cobrada el {formatDate(payment.paid_at)}
+        </span>
+    ) : (
+        <span className="mt-0.5 flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+            <CalendarClock className="h-3 w-3" /> Por cobrar (el IVA se paga
+            igual)
+        </span>
+    );
+}
 
 function SummaryCard({
     title,

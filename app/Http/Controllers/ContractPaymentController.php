@@ -7,6 +7,7 @@ use App\Http\Requests\GeneratePaymentPlanRequest;
 use App\Http\Requests\MarkPaymentPaidRequest;
 use App\Http\Requests\StoreContractPaymentRequest;
 use App\Http\Requests\UpdateContractPaymentRequest;
+use App\Http\Requests\UpdatePaymentInvoiceRequest;
 use App\Models\Contract;
 use App\Models\ContractPayment;
 use App\Services\PaymentPlanBuilder;
@@ -78,6 +79,25 @@ class ContractPaymentController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Pago eliminado.']);
 
         return to_route('contratos.show', $contract);
+    }
+
+    /**
+     * Registra (o quita) la factura de un pago. Sirve para pagos cobrados o pendientes,
+     * porque la factura puede emitirse antes o después del pago.
+     */
+    public function updateInvoice(UpdatePaymentInvoiceRequest $request, Contract $contract, ContractPayment $payment): RedirectResponse
+    {
+        abort_unless($payment->contract_id === $contract->id, 404);
+
+        $data = $request->validated();
+        $payment->update([
+            'invoice_number' => $data['invoice_number'] ?? null,
+            'invoice_date' => $data['invoice_date'] ?? null,
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $payment->invoice_date ? 'Factura registrada.' : 'Factura quitada del pago.']);
+
+        return back();
     }
 
     public function markPaid(MarkPaymentPaidRequest $request, Contract $contract, ContractPayment $payment): RedirectResponse
