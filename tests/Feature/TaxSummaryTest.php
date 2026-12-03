@@ -67,7 +67,7 @@ test('agrupa el IVA por mes de factura y el F29 vence el 20 del mes siguiente', 
     $contract = contratoConCotizacion(500000, 95000, 595000);
     pago($contract, 297500, '2026-10-15', '2026-10-10', '101');   // factura de octubre, cobrada
     pago($contract, 119000, null, '2026-12-01', '102');           // factura de diciembre, por cobrar: el IVA se paga igual
-    pago($contract, 178500, '2026-11-05');                        // cobrado sin factura: va aparte
+    pago($contract, 178500, '2026-11-05');                        // cobrado sin factura: no se toma en cuenta
 
     $this->actingAs(User::factory()->create())
         ->get('/iva?year=2026')
@@ -82,8 +82,8 @@ test('agrupa el IVA por mes de factura y el F29 vence el 20 del mes siguiente', 
             ->where('months.11.f29_due', '2027-01-20')   // factura del 01-12 se paga el 20 de enero
             ->has('payments', 2)
             ->where('payments.1.status', 'pending')
-            ->has('withoutInvoice', 1)
-            ->where('withoutInvoice.0.total', 178500));
+            ->missing('withoutInvoice')
+            ->where('months.10.count', 0));             // noviembre: el pago sin factura no cuenta
 });
 
 test('el próximo F29 es el del mes anterior hasta el día 20 y el del mes en curso después', function () {

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\PaymentStatus;
 use App\Models\ContractPayment;
 use App\Services\TaxBreakdown;
 use Illuminate\Http\Request;
@@ -12,8 +11,8 @@ use Inertia\Response;
 
 /**
  * Neto e IVA por mes de factura: el IVA se declara y paga en el F29 del mes
- * siguiente al de emisión de la factura. Los pagos cobrados que aún no tienen
- * factura registrada se listan aparte para no olvidarlos.
+ * siguiente al de emisión de la factura. Solo cuenta lo facturado: los pagos sin
+ * factura no se toman en cuenta.
  */
 class TaxSummaryController extends Controller
 {
@@ -36,15 +35,6 @@ class TaxSummaryController extends Controller
             ->with(['contract.client', 'contract.quotation'])
             ->whereYear('invoice_date', $year)
             ->orderBy('invoice_date')
-            ->orderBy('id')
-            ->get()
-            ->map(fn (ContractPayment $payment) => $this->row($payment));
-
-        $withoutInvoice = ContractPayment::query()
-            ->with(['contract.client', 'contract.quotation'])
-            ->where('status', PaymentStatus::Paid)
-            ->whereNull('invoice_date')
-            ->orderBy('paid_at')
             ->orderBy('id')
             ->get()
             ->map(fn (ContractPayment $payment) => $this->row($payment));
@@ -86,7 +76,6 @@ class TaxSummaryController extends Controller
                 'tax' => $invoiced->sum('tax'),
             ],
             'payments' => ($month ? $invoiced->where('month', $month) : $invoiced)->values(),
-            'withoutInvoice' => $withoutInvoice->values(),
         ]);
     }
 

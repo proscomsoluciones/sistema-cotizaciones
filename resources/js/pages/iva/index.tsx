@@ -1,12 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import {
-    AlertTriangle,
-    CalendarClock,
-    FileText,
-    Info,
-    Landmark,
-    Wallet,
-} from 'lucide-react';
+import { CalendarClock, FileText, Info, Landmark, Wallet } from 'lucide-react';
 import Heading from '@/components/heading';
 import { InvoiceButton } from '@/components/payment-plan-dialogs';
 import { Card } from '@/components/ui/card';
@@ -74,7 +67,6 @@ type Props = {
     months: MonthRow[];
     totals: Amounts & { count: number };
     payments: PaymentRow[];
-    withoutInvoice: PaymentRow[];
 };
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -92,7 +84,6 @@ export default function IvaIndex({
     months,
     totals,
     payments,
-    withoutInvoice,
 }: Props) {
     const selected = month ? months.find((m) => m.month === month) : null;
     const periodLabel = selected ? `${selected.label} ${year}` : `Año ${year}`;
@@ -173,10 +164,6 @@ export default function IvaIndex({
                         })
                     }
                 />
-
-                {withoutInvoice.length > 0 && (
-                    <WithoutInvoiceSection rows={withoutInvoice} />
-                )}
 
                 {/* Totales del período elegido */}
                 <div className="grid gap-4 sm:grid-cols-3">
@@ -593,59 +580,6 @@ function NextF29Banner({ f29, onOpen }: { f29: NextF29; onOpen: () => void }) {
                     Ver facturas de {f29.period_label}
                 </button>
             )}
-        </section>
-    );
-}
-
-/** Pagos ya cobrados que todavía no tienen factura registrada. */
-function WithoutInvoiceSection({ rows }: { rows: PaymentRow[] }) {
-    const total = rows.reduce((sum, p) => sum + p.total, 0);
-
-    return (
-        <section className="space-y-3 rounded-2xl border border-amber-300/70 bg-amber-50/60 p-4 dark:border-amber-900/60 dark:bg-amber-950/20">
-            <div className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-                <div>
-                    <h2 className="font-semibold text-slate-900 dark:text-slate-100">
-                        {rows.length}{' '}
-                        {rows.length === 1
-                            ? 'pago cobrado sin factura registrada'
-                            : 'pagos cobrados sin factura registrada'}{' '}
-                        · {formatCurrency(total)}
-                    </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-300">
-                        Registra el N° y la fecha de cada factura para que su
-                        IVA aparezca en el mes que corresponde.
-                    </p>
-                </div>
-            </div>
-            <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-                {rows.map((p) => (
-                    <div
-                        key={p.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-amber-200/70 bg-card p-3 dark:border-amber-900/50"
-                    >
-                        <div className="min-w-0 text-sm">
-                            <p className="font-medium text-slate-900 dark:text-slate-100">
-                                {p.client ?? 'Sin cliente'}
-                            </p>
-                            <p className="text-slate-600 dark:text-slate-300">
-                                {p.label}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                                Cobrado el {formatDate(p.paid_at)} ·{' '}
-                                {formatCurrency(p.total)}
-                            </p>
-                        </div>
-                        {p.contract_id && (
-                            <InvoiceButton
-                                contractId={p.contract_id}
-                                payment={p}
-                            />
-                        )}
-                    </div>
-                ))}
-            </div>
         </section>
     );
 }
