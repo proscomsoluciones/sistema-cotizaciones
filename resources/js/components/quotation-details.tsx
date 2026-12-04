@@ -1,7 +1,9 @@
 import { formatCurrency } from '@/lib/currency';
 import {
     paymentSchedule,
+    paymentScheduleBreakdown,
     PAYMENT_TEMPLATE_OPTIONS,
+    sumBreakdowns,
 } from '@/lib/quotation-math';
 import type { Quotation } from '@/types/models';
 
@@ -33,11 +35,16 @@ export default function QuotationDetails({
     const paymentLabel = PAYMENT_TEMPLATE_OPTIONS.find(
         (option) => option.value === quotation.payment_template,
     )?.label;
-    const schedule = paymentSchedule(
+    const schedule = paymentScheduleBreakdown(
+        paymentSchedule(
+            parseFloat(quotation.total),
+            quotation.payment_template,
+            quotation.installments_count,
+        ),
+        parseFloat(quotation.subtotal),
         parseFloat(quotation.total),
-        quotation.payment_template,
-        quotation.installments_count,
     );
+    const scheduleTotals = sumBreakdowns(schedule);
     const taxLabel = `IVA ${parseFloat(quotation.tax_rate)}%`;
 
     const facts = [
@@ -202,14 +209,88 @@ export default function QuotationDetails({
                 </div>
 
                 {schedule.length > 0 && (
-                    <div className="rounded-r-lg border-l-4 border-[#0A2540] bg-slate-50 p-3 text-sm dark:border-blue-400 dark:bg-slate-900/50">
-                        <strong>Forma de pago:</strong>{' '}
-                        {schedule
-                            .map(
-                                (row) =>
-                                    `${row.label} ${formatCurrency(row.amount)}`,
-                            )
-                            .join(' · ')}
+                    <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-[#0A2540] dark:text-blue-300">
+                            Forma de pago
+                            {paymentLabel && (
+                                <span className="font-normal text-muted-foreground">
+                                    {' '}
+                                    · {paymentLabel}
+                                    {quotation.payment_template ===
+                                        'installments' &&
+                                        ` (${schedule.length})`}
+                                </span>
+                            )}
+                        </h4>
+                        <div className="overflow-hidden rounded-xl border border-slate-200/80 dark:border-slate-800/80">
+                            <table className="w-full text-sm">
+                                <thead className="bg-[#0A2540] text-xs text-white">
+                                    <tr>
+                                        <th className="w-12 px-3 py-2 text-center font-semibold">
+                                            N°
+                                        </th>
+                                        <th className="px-3 py-2 text-left font-semibold">
+                                            Cuota
+                                        </th>
+                                        <th className="hidden px-3 py-2 text-right font-semibold sm:table-cell">
+                                            Neto
+                                        </th>
+                                        <th className="hidden px-3 py-2 text-right font-semibold sm:table-cell">
+                                            {taxLabel}
+                                        </th>
+                                        <th className="px-3 py-2 text-right font-semibold">
+                                            Total
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                    {schedule.map((row) => (
+                                        <tr key={row.number}>
+                                            <td className="px-3 py-1.5 text-center text-muted-foreground tabular-nums">
+                                                {row.number}
+                                            </td>
+                                            <td className="px-3 py-1.5">
+                                                {row.label}
+                                            </td>
+                                            <td className="hidden px-3 py-1.5 text-right tabular-nums sm:table-cell">
+                                                {formatCurrency(row.net)}
+                                            </td>
+                                            <td className="hidden px-3 py-1.5 text-right tabular-nums sm:table-cell">
+                                                {formatCurrency(row.tax)}
+                                            </td>
+                                            <td className="px-3 py-1.5 text-right font-medium tabular-nums">
+                                                {formatCurrency(row.total)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                                <tfoot className="bg-slate-50 font-semibold text-[#0A2540] dark:bg-slate-900/50 dark:text-blue-300">
+                                    <tr>
+                                        <td className="px-3 py-2" colSpan={2}>
+                                            Total ({schedule.length}{' '}
+                                            {schedule.length === 1
+                                                ? 'cuota'
+                                                : 'cuotas'}
+                                            )
+                                        </td>
+                                        <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                                            {formatCurrency(scheduleTotals.net)}
+                                        </td>
+                                        <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">
+                                            {formatCurrency(scheduleTotals.tax)}
+                                        </td>
+                                        <td className="px-3 py-2 text-right tabular-nums">
+                                            {formatCurrency(
+                                                scheduleTotals.total,
+                                            )}
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <p className="text-xs text-muted-foreground sm:hidden">
+                            Montos con IVA incluido.
+                        </p>
                     </div>
                 )}
             </section>

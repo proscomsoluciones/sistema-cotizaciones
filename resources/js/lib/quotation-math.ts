@@ -7,6 +7,11 @@ export type TaxBreakdown = { net: number; tax: number; total: number };
 
 export type PaymentRow = { label: string; amount: number };
 
+export type PaymentBreakdownRow = TaxBreakdown & {
+    number: number;
+    label: string;
+};
+
 export function taxBreakdown(
     amount: number,
     taxRate: number,
@@ -102,3 +107,32 @@ export const PAYMENT_TEMPLATE_OPTIONS: {
     { value: '25_75', label: '25% inicio / 75% contra entrega' },
     { value: 'installments', label: 'Cuotas iguales' },
 ];
+
+/**
+ * Neto e IVA de cada cuota (igual a Quotation::paymentScheduleBreakdown en el backend):
+ * cada cuota se separa en proporción al total y la última absorbe el redondeo.
+ */
+export function paymentScheduleBreakdown(
+    schedule: PaymentRow[],
+    subtotal: number,
+    total: number,
+): PaymentBreakdownRow[] {
+    let allocatedNet = 0;
+
+    return schedule.map((row, index) => {
+        const isLast = index === schedule.length - 1;
+        const net =
+            isLast || total <= 0
+                ? Math.round(subtotal - allocatedNet)
+                : Math.round((subtotal * row.amount) / total);
+        allocatedNet += net;
+
+        return {
+            number: index + 1,
+            label: row.label,
+            net,
+            tax: Math.round(row.amount - net),
+            total: row.amount,
+        };
+    });
+}
