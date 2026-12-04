@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { CopyPlus, Download, Eye, Plus, Send, Trash2 } from 'lucide-react';
+import { Download, Eye, Plus, Send, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
@@ -7,15 +7,6 @@ import Heading from '@/components/heading';
 import Pagination from '@/components/pagination';
 import { QuotationStatusBadge } from '@/components/quotation-status-badge';
 import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -35,15 +26,7 @@ import {
 } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
-import {
-    create,
-    destroy,
-    duplicate,
-    index,
-    pdf,
-    send,
-    show,
-} from '@/routes/cotizaciones';
+import { create, destroy, index, pdf, send, show } from '@/routes/cotizaciones';
 import type { BreadcrumbItem } from '@/types';
 import type { Quotation } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
@@ -67,7 +50,6 @@ export default function QuotationsIndex({
 }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [sendingId, setSendingId] = useState<number | null>(null);
-    const [duplicatingId, setDuplicatingId] = useState<number | null>(null);
 
     function applyFilters(next: Partial<{ search: string; status: string }>) {
         router.get(
@@ -80,15 +62,6 @@ export default function QuotationsIndex({
     function submitSearch(e: FormEvent) {
         e.preventDefault();
         applyFilters({ search });
-    }
-
-    function duplicateQuotation(id: number) {
-        setDuplicatingId(id);
-        router.post(
-            duplicate(id).url,
-            {},
-            { onFinish: () => setDuplicatingId(null) },
-        );
     }
 
     function sendQuotation(id: number) {
@@ -145,45 +118,6 @@ export default function QuotationsIndex({
                         <Download className="h-3.5 w-3.5" /> PDF
                     </a>
                 </Button>
-                {/* Duplicar pide confirmación: crea una cotización nueva */}
-                <Dialog>
-                    <DialogTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8"
-                            title="Duplicar cotización"
-                            disabled={duplicatingId === quotation.id}
-                        >
-                            {duplicatingId === quotation.id ? (
-                                <Spinner className="h-3.5 w-3.5" />
-                            ) : (
-                                <CopyPlus className="h-3.5 w-3.5" />
-                            )}
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                        <DialogTitle>Duplicar {quotation.folio}</DialogTitle>
-                        <DialogDescription>
-                            Se creará una cotización nueva en borrador con las
-                            mismas etapas y montos, y se abrirá para editarla.
-                        </DialogDescription>
-                        <DialogFooter className="gap-2">
-                            <DialogClose asChild>
-                                <Button variant="secondary">Cancelar</Button>
-                            </DialogClose>
-                            <DialogClose asChild>
-                                <Button
-                                    onClick={() =>
-                                        duplicateQuotation(quotation.id)
-                                    }
-                                >
-                                    Duplicar
-                                </Button>
-                            </DialogClose>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>
                 {!quotation.contract_exists && (
                     <ConfirmDeleteDialog
                         trigger={
