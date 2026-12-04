@@ -226,10 +226,10 @@ export default function PagosIndex({
                     </Card>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
                     <form
                         onSubmit={submitSearch}
-                        className="flex min-w-[240px] flex-1 gap-2 sm:max-w-sm"
+                        className="flex min-w-[240px] flex-1 gap-2 sm:max-w-md"
                     >
                         <SearchInput
                             value={search}
@@ -245,91 +245,92 @@ export default function PagosIndex({
                         </Button>
                     </form>
 
-                    <Select
-                        value={filters.status ?? 'all'}
-                        onValueChange={(value) =>
-                            applyFilters({
-                                status: value === 'all' ? '' : value,
-                            })
-                        }
-                    >
-                        <SelectTrigger className="h-9.5 w-44 bg-card">
-                            <SelectValue placeholder="Todos los estados" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                Todos los estados
-                            </SelectItem>
-                            <SelectItem value="paid">Pagados</SelectItem>
-                            <SelectItem value="pending">Pendientes</SelectItem>
-                            <SelectItem value="overdue">Vencidos</SelectItem>
-                        </SelectContent>
-                    </Select>
-
-                    <Select
-                        value={filters.payment_method ?? 'all'}
-                        onValueChange={(value) =>
-                            applyFilters({
-                                payment_method: value === 'all' ? '' : value,
-                            })
-                        }
-                    >
-                        <SelectTrigger className="h-9.5 w-44 bg-card">
-                            <SelectValue placeholder="Todos los métodos" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                Todos los métodos
-                            </SelectItem>
-                            {paymentMethods.map((m) => (
-                                <SelectItem key={m.value} value={m.value}>
-                                    {m.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-                    {hasActiveFilters && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={clearFilters}
-                            className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Select
+                            value={filters.status ?? 'all'}
+                            onValueChange={(value) =>
+                                applyFilters({
+                                    status: value === 'all' ? '' : value,
+                                })
+                            }
                         >
-                            <RotateCcw className="h-3.5 w-3.5" /> Limpiar
-                        </Button>
-                    )}
+                            <SelectTrigger className="h-9.5 w-44 bg-card">
+                                <SelectValue placeholder="Todos los estados" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Todos los estados
+                                </SelectItem>
+                                <SelectItem value="paid">Pagados</SelectItem>
+                                <SelectItem value="pending">
+                                    Pendientes
+                                </SelectItem>
+                                <SelectItem value="overdue">
+                                    Vencidos
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+
+                        <Select
+                            value={filters.payment_method ?? 'all'}
+                            onValueChange={(value) =>
+                                applyFilters({
+                                    payment_method:
+                                        value === 'all' ? '' : value,
+                                })
+                            }
+                        >
+                            <SelectTrigger className="h-9.5 w-44 bg-card">
+                                <SelectValue placeholder="Todos los métodos" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Todos los métodos
+                                </SelectItem>
+                                {paymentMethods.map((m) => (
+                                    <SelectItem key={m.value} value={m.value}>
+                                        {m.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        {hasActiveFilters && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={clearFilters}
+                                className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" /> Limpiar
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {isFiltering ? (
-                    <TableSkeleton rows={6} columns={8} />
+                    <TableSkeleton rows={6} columns={6} />
                 ) : (
                     <>
-                        <div className="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs xl:block">
+                        <div className="hidden overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs lg:block">
                             <Table>
                                 <TableHeader>
                                     <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                         <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                                            Cliente
+                                            Pago
                                         </TableHead>
                                         <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                                            Origen
-                                        </TableHead>
-                                        <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                                            Concepto
-                                        </TableHead>
-                                        <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                                            Vencimiento / Pago
-                                        </TableHead>
-                                        <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-                                            Método
+                                            Fecha
                                         </TableHead>
                                         <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
                                             Estado
                                         </TableHead>
                                         <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
                                             Monto
+                                        </TableHead>
+                                        <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                            Factura
                                         </TableHead>
                                         <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
                                             Acciones
@@ -340,7 +341,7 @@ export default function PagosIndex({
                                     {payments.data.length === 0 && (
                                         <TableRow>
                                             <TableCell
-                                                colSpan={8}
+                                                colSpan={6}
                                                 className="py-12 text-center text-slate-500"
                                             >
                                                 No hay pagos registrados que
@@ -360,90 +361,52 @@ export default function PagosIndex({
                                                 key={payment.id}
                                                 className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50"
                                             >
-                                                <TableCell className="min-w-36 font-semibold whitespace-normal text-slate-900 dark:text-slate-100">
-                                                    {payment.contract?.client
-                                                        ?.name ?? 'Sin cliente'}
-                                                </TableCell>
-
-                                                <TableCell className="text-xs">
-                                                    <div className="space-y-0.5">
+                                                {/* Concepto, cliente y origen en una sola columna */}
+                                                <TableCell className="min-w-64 whitespace-normal">
+                                                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                                        {payment.label}
+                                                    </p>
+                                                    <p className="text-sm text-slate-600 dark:text-slate-300">
                                                         {payment.contract
-                                                            ?.contract_number && (
-                                                            <Link
-                                                                href={showContract(
-                                                                    payment
-                                                                        .contract
-                                                                        .id,
-                                                                )}
-                                                                className="block font-medium text-slate-700 hover:underline dark:text-slate-300"
-                                                            >
-                                                                {
-                                                                    payment
-                                                                        .contract
-                                                                        .contract_number
-                                                                }
-                                                            </Link>
-                                                        )}
-                                                        {payment.contract
-                                                            ?.quotation
-                                                            ?.folio && (
-                                                            <Link
-                                                                href={showQuotation(
-                                                                    payment
-                                                                        .contract
-                                                                        .quotation
-                                                                        .id,
-                                                                )}
-                                                                className="block text-[11px] text-slate-400 hover:underline"
-                                                            >
-                                                                Cotiz.{' '}
-                                                                {
-                                                                    payment
-                                                                        .contract
-                                                                        .quotation
-                                                                        .folio
-                                                                }
-                                                            </Link>
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-
-                                                <TableCell className="min-w-40 font-medium whitespace-normal text-slate-700 dark:text-slate-300">
-                                                    {payment.label}
+                                                            ?.client?.name ??
+                                                            'Sin cliente'}
+                                                    </p>
+                                                    <PaymentOrigin
+                                                        payment={payment}
+                                                    />
                                                     {payment.notes && (
-                                                        <p className="max-w-xs truncate text-[11px] text-slate-400">
+                                                        <p
+                                                            className="max-w-md truncate text-[11px] text-slate-400"
+                                                            title={
+                                                                payment.notes
+                                                            }
+                                                        >
                                                             {payment.notes}
                                                         </p>
                                                     )}
                                                 </TableCell>
 
-                                                <TableCell className="min-w-24 text-xs font-medium whitespace-normal text-slate-500">
-                                                    {payment.status ===
-                                                    'paid' ? (
-                                                        <span>
-                                                            Pagado el{' '}
-                                                            {formatDate(
-                                                                payment.paid_at,
-                                                            )}
-                                                        </span>
-                                                    ) : (
-                                                        <span>
-                                                            Vence el{' '}
-                                                            {formatDate(
-                                                                payment.due_date,
-                                                            )}
-                                                        </span>
-                                                    )}
-                                                </TableCell>
-
-                                                <TableCell className="text-xs text-slate-600 dark:text-slate-400">
-                                                    {payment.payment_method
-                                                        ? (PAYMENT_METHOD_LABELS[
-                                                              payment
-                                                                  .payment_method
-                                                          ] ??
-                                                          payment.payment_method)
-                                                        : '-'}
+                                                <TableCell className="text-xs whitespace-nowrap text-slate-500">
+                                                    <p className="font-medium text-slate-700 dark:text-slate-300">
+                                                        {formatDate(
+                                                            payment.status ===
+                                                                'paid'
+                                                                ? payment.paid_at
+                                                                : payment.due_date,
+                                                        )}
+                                                    </p>
+                                                    <p>
+                                                        {payment.status ===
+                                                        'paid'
+                                                            ? payment.payment_method
+                                                                ? (PAYMENT_METHOD_LABELS[
+                                                                      payment
+                                                                          .payment_method
+                                                                  ] ??
+                                                                  payment.payment_method)
+                                                                : 'Pagado'
+                                                            : 'Vencimiento'}
+                                                    </p>
                                                 </TableCell>
 
                                                 <TableCell>
@@ -455,16 +418,26 @@ export default function PagosIndex({
                                                     />
                                                 </TableCell>
 
-                                                <TableCell className="text-right font-semibold text-slate-900 dark:text-slate-100">
+                                                <TableCell className="text-right font-semibold whitespace-nowrap text-slate-900 tabular-nums dark:text-slate-100">
                                                     {formatCurrency(
                                                         amountDisplay,
                                                     )}
                                                 </TableCell>
 
+                                                <TableCell>
+                                                    <InvoiceButton
+                                                        contractId={
+                                                            payment.contract_id
+                                                        }
+                                                        payment={payment}
+                                                    />
+                                                </TableCell>
+
                                                 <TableCell className="text-right">
-                                                    <div className="flex justify-end gap-1.5">
-                                                        <PaymentActions
+                                                    <div className="flex justify-end gap-1">
+                                                        <StatusActions
                                                             payment={payment}
+                                                            compact
                                                         />
                                                     </div>
                                                 </TableCell>
@@ -476,7 +449,7 @@ export default function PagosIndex({
                         </div>
 
                         {/* Celular y tablet: una tarjeta por pago en vez de la tabla */}
-                        <div className="grid gap-3 md:grid-cols-2 xl:hidden">
+                        <div className="grid gap-3 md:grid-cols-2 lg:hidden">
                             {payments.data.length === 0 && (
                                 <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 md:col-span-2 dark:border-slate-800/80">
                                     No hay pagos registrados que coincidan con
@@ -493,7 +466,7 @@ export default function PagosIndex({
                                 return (
                                     <div
                                         key={payment.id}
-                                        className="space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80"
+                                        className="min-w-0 space-y-3 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80"
                                     >
                                         <div className="flex items-start justify-between gap-3">
                                             <div className="min-w-0">
@@ -589,6 +562,36 @@ export default function PagosIndex({
 
 PagosIndex.layout = { breadcrumbs };
 
+/** Contrato y cotización de origen del pago, como enlaces. */
+function PaymentOrigin({ payment }: { payment: PaymentExtended }) {
+    const contract = payment.contract;
+
+    if (!contract?.contract_number && !contract?.quotation?.folio) {
+        return null;
+    }
+
+    return (
+        <p className="mt-0.5 flex flex-wrap gap-x-2 text-[11px] text-slate-400">
+            {contract.contract_number && (
+                <Link
+                    href={showContract(contract.id)}
+                    className="font-medium text-slate-500 hover:underline"
+                >
+                    {contract.contract_number}
+                </Link>
+            )}
+            {contract.quotation?.folio && (
+                <Link
+                    href={showQuotation(contract.quotation.id)}
+                    className="hover:underline"
+                >
+                    Cotiz. {contract.quotation.folio}
+                </Link>
+            )}
+        </p>
+    );
+}
+
 /** Botones de cada pago: se usan en la tabla (escritorio) y en la tarjeta (celular). */
 function PaymentActions({ payment }: { payment: PaymentExtended }) {
     return (
@@ -599,14 +602,26 @@ function PaymentActions({ payment }: { payment: PaymentExtended }) {
     );
 }
 
-function StatusActions({ payment }: { payment: PaymentExtended }) {
+function StatusActions({
+    payment,
+    compact = false,
+}: {
+    payment: PaymentExtended;
+    /** En la tabla: "Deshacer pago" solo como ícono para no ensanchar la fila. */
+    compact?: boolean;
+}) {
     if (payment.status !== 'pending') {
         return (
             <Button
                 variant="ghost"
-                size="sm"
-                className="h-8 gap-1 text-xs text-slate-500"
-                title="Marcar como pendiente"
+                size={compact ? 'icon' : 'sm'}
+                className={
+                    compact
+                        ? 'h-8 w-8 text-slate-500'
+                        : 'h-8 gap-1 text-xs text-slate-500'
+                }
+                title="Deshacer pago (volver a pendiente)"
+                aria-label="Deshacer pago"
                 onClick={() =>
                     router.post(
                         markPending([payment.contract_id, payment.id]).url,
@@ -615,7 +630,8 @@ function StatusActions({ payment }: { payment: PaymentExtended }) {
                     )
                 }
             >
-                <RotateCcw className="h-3.5 w-3.5" /> Deshacer pago
+                <RotateCcw className="h-3.5 w-3.5" />
+                {!compact && ' Deshacer pago'}
             </Button>
         );
     }

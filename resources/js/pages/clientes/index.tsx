@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, RotateCcw, Trash2, Users } from 'lucide-react';
+import { Eye, Pencil, RotateCcw, Trash2, Users } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { ClientDialog } from '@/components/client-dialog';
@@ -68,18 +68,24 @@ export default function ClientsIndex({ clients, filters }: Props) {
                     <ClientDialog />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
+                <div className="flex flex-wrap items-center gap-3">
                     <form
                         onSubmit={submitSearch}
-                        className="flex min-w-[240px] flex-1 gap-2 sm:max-w-sm"
+                        className="flex w-full max-w-md items-center gap-2 rounded-2xl border border-border/70 bg-card/80 p-1.5 shadow-2xs"
                     >
                         <SearchInput
                             value={search}
                             onChange={setSearch}
                             onClear={clearFilters}
                             placeholder="Buscar por nombre o email..."
+                            className="[&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-none [&_input]:focus-visible:ring-0"
                         />
-                        <Button type="submit" variant="secondary">
+                        <Button
+                            type="submit"
+                            variant="secondary"
+                            size="sm"
+                            className="h-8 rounded-xl px-3.5"
+                        >
                             Buscar
                         </Button>
                     </form>
@@ -199,6 +205,19 @@ export default function ClientsIndex({ clients, filters }: Props) {
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex justify-end gap-1">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="icon"
+                                                    className="h-8 w-8 rounded-lg"
+                                                    title="Ver ficha del cliente"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={show(client.id)}
+                                                    >
+                                                        <Eye className="h-4 w-4" />
+                                                    </Link>
+                                                </Button>
                                                 <ClientDialog
                                                     client={client}
                                                     trigger={

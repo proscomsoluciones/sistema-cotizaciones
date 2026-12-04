@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
@@ -9,9 +10,11 @@ use Illuminate\Support\Carbon;
  * Período de IVA (mes de factura). El F29 vence el día 20 del mes siguiente,
  * más los meses de postergación que se hayan pedido al SII.
  *
+ * @property int $id
  * @property int $year
  * @property int $month
  * @property int $postponed_months
+ * @property CarbonImmutable|null $paid_at
  */
 class TaxPeriod extends Model
 {
@@ -19,7 +22,7 @@ class TaxPeriod extends Model
 
     public const MAX_POSTPONED_MONTHS = 2;
 
-    protected $fillable = ['year', 'month', 'postponed_months'];
+    protected $fillable = ['year', 'month', 'postponed_months', 'paid_at'];
 
     protected function casts(): array
     {
@@ -27,6 +30,7 @@ class TaxPeriod extends Model
             'year' => 'integer',
             'month' => 'integer',
             'postponed_months' => 'integer',
+            'paid_at' => 'date:Y-m-d',
         ];
     }
 

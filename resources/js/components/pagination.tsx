@@ -49,7 +49,7 @@ export default function Pagination<T>({
                         value={perPageValue}
                         onValueChange={handlePerPageChange}
                     >
-                        <SelectTrigger className="h-8 w-20 bg-card text-xs">
+                        <SelectTrigger className="h-8 w-auto min-w-[68px] gap-1.5 bg-card px-2.5 text-xs tabular-nums">
                             <SelectValue placeholder={perPageValue} />
                         </SelectTrigger>
                         <SelectContent className="min-w-20">

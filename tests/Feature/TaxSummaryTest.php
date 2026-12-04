@@ -122,7 +122,7 @@ test('un mes postergado 2 meses vence junto con el IVA de dos meses después', f
 
     // Octubre se posterga 2 meses: pasa del 20-11-2026 al 20-01-2027
     $this->actingAs($user)
-        ->put('/iva/2026/10/postergacion', ['postponed_months' => 2])
+        ->put('/iva/2026/10', ['postponed_months' => 2])
         ->assertRedirect();
 
     Carbon::setTestNow('2026-12-03');
@@ -148,8 +148,38 @@ test('un mes postergado 2 meses vence junto con el IVA de dos meses después', f
             ->where('nextF29.periods.1.label', 'Diciembre 2026'));
 
     // Más de 2 meses no se permite
-    $this->put('/iva/2026/10/postergacion', ['postponed_months' => 3])
+    $this->put('/iva/2026/10', ['postponed_months' => 3])
         ->assertSessionHasErrors('postponed_months');
+});
+
+test('marca el F29 de un mes como pagado: deja de ser el próximo pago y sale de vencidos', function () {
+    $contract = contratoConCotizacion(500000, 95000, 595000);
+    pago($contract, 297500, '2026-09-15', '2026-09-10', '100');   // IVA septiembre 47.500, vence 20-10
+    pago($contract, 119000, '2026-11-20', '2026-11-20', '102');   // IVA noviembre 19.000, vence 20-12
+    $user = User::factory()->create();
+
+    Carbon::setTestNow('2026-12-04');
+    $this->actingAs($user)->get('/iva?year=2026')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('months.8.f29_status', 'overdue')
+            ->where('months.10.f29_status', 'pending')
+            ->where('months.0.f29_status', null)
+            ->where('totals.tax_pending', 66500)
+            ->where('overdue.0.label', 'Septiembre 2026')
+            ->where('nextF29.due_date', '2026-12-20'));
+
+    $this->put('/iva/2026/9', ['postponed_months' => 0, 'paid_at' => '2026-10-18'])->assertRedirect();
+    $this->put('/iva/2026/11', ['postponed_months' => 0, 'paid_at' => '2026-12-04'])->assertRedirect();
+
+    $this->get('/iva?year=2026')
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('months.8.f29_status', 'paid')
+            ->where('months.8.f29_paid_at', '2026-10-18')
+            ->where('totals.tax_paid', 66500)
+            ->where('totals.tax_pending', 0)
+            ->has('overdue', 0)
+            // Noviembre ya pagado: lo próximo es diciembre (sin facturas), el 20-01
+            ->where('nextF29.due_date', '2027-01-20'));
 });
 
 test('registra y quita la factura de un pago', function () {

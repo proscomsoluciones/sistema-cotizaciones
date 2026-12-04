@@ -162,7 +162,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
 
                 {/* Horizontal Navigation Links (Desktop) */}
                 <div className="hidden lg:flex lg:items-center lg:gap-1">
-                    <nav className="flex items-center gap-1.5">
+                    <nav className="flex items-center gap-1 xl:gap-1.5">
                         {mainNavItems.map((item) => {
                             const active = isCurrentUrl(item.href);
 
@@ -171,7 +171,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                     key={item.title}
                                     href={item.href}
                                     className={cn(
-                                        'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all',
+                                        'inline-flex items-center gap-2 rounded-xl px-2.5 py-2 text-sm font-medium transition-all xl:px-3.5',
                                         active
                                             ? 'bg-[#0A2540] font-semibold text-white shadow-xs dark:bg-blue-600'
                                             : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-slate-100',

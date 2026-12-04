@@ -100,37 +100,69 @@ export default function QuotationsIndex({
         );
     }
 
-    /** Botones de cada cotización: se usan en la tabla (escritorio) y en la tarjeta (celular). */
-    function renderActions(quotation: QuotationRow) {
+    /** Botones de cada cotización: compactos con tooltip en escritorio y legibles en tarjeta móvil. */
+    function renderActions(quotation: QuotationRow, compact = false) {
         return (
             <>
                 {(quotation.status === 'draft' ||
                     quotation.status === 'sent') && (
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-8 gap-1.5 rounded-lg px-2.5 text-xs shadow-2xs"
-                        disabled={sendingId === quotation.id}
-                        onClick={() => sendQuotation(quotation.id)}
-                    >
-                        {sendingId === quotation.id ? (
-                            <Spinner className="h-3.5 w-3.5" />
-                        ) : (
-                            <Send className="h-3.5 w-3.5" />
-                        )}
-                        {quotation.status === 'sent' ? 'Reenviar' : 'Enviar'}
-                    </Button>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size={compact ? 'icon' : 'sm'}
+                                className={
+                                    compact
+                                        ? 'h-8 w-8 rounded-lg shadow-2xs'
+                                        : 'h-8 gap-1.5 rounded-lg px-2.5 text-xs shadow-2xs'
+                                }
+                                disabled={sendingId === quotation.id}
+                                onClick={() => sendQuotation(quotation.id)}
+                                aria-label={
+                                    quotation.status === 'sent'
+                                        ? 'Reenviar cotización'
+                                        : 'Enviar cotización'
+                                }
+                            >
+                                {sendingId === quotation.id ? (
+                                    <Spinner className="h-3.5 w-3.5" />
+                                ) : (
+                                    <Send className="h-3.5 w-3.5" />
+                                )}
+                                {!compact &&
+                                    (quotation.status === 'sent'
+                                        ? 'Reenviar'
+                                        : 'Enviar')}
+                            </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            {quotation.status === 'sent'
+                                ? 'Reenviar por correo'
+                                : 'Enviar por correo'}
+                        </TooltipContent>
+                    </Tooltip>
                 )}
-                <Button
-                    variant="secondary"
-                    size="sm"
-                    asChild
-                    className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium shadow-2xs"
-                >
-                    <Link href={show(quotation.id)}>
-                        <Eye className="h-3.5 w-3.5" /> Ver Detalle
-                    </Link>
-                </Button>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button
+                            variant="secondary"
+                            size={compact ? 'icon' : 'sm'}
+                            asChild
+                            className={
+                                compact
+                                    ? 'h-8 w-8 rounded-lg shadow-2xs'
+                                    : 'h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium shadow-2xs'
+                            }
+                            aria-label="Ver detalle"
+                        >
+                            <Link href={show(quotation.id)}>
+                                <Eye className="h-3.5 w-3.5" />
+                                {!compact && 'Ver Detalle'}
+                            </Link>
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Ver detalle</TooltipContent>
+                </Tooltip>
                 <Tooltip>
                     <TooltipTrigger asChild>
                         <Button
@@ -189,10 +221,10 @@ export default function QuotationsIndex({
                     </Button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
                     <form
                         onSubmit={submitSearch}
-                        className="flex min-w-[240px] flex-1 gap-2 sm:max-w-sm"
+                        className="flex min-w-[240px] flex-1 gap-2 sm:max-w-md"
                     >
                         <SearchInput
                             value={search}
@@ -208,43 +240,45 @@ export default function QuotationsIndex({
                         </Button>
                     </form>
 
-                    <Select
-                        value={filters.status ?? 'all'}
-                        onValueChange={(value) =>
-                            applyFilters({
-                                status: value === 'all' ? '' : value,
-                            })
-                        }
-                    >
-                        <SelectTrigger className="h-9.5 w-48 bg-card">
-                            <SelectValue placeholder="Todos los estados" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">
-                                Todos los estados
-                            </SelectItem>
-                            {statuses.map((status) => (
-                                <SelectItem
-                                    key={status.value}
-                                    value={status.value}
-                                >
-                                    {status.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-
-                    {hasActiveFilters && (
-                        <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            onClick={clearFilters}
-                            className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Select
+                            value={filters.status ?? 'all'}
+                            onValueChange={(value) =>
+                                applyFilters({
+                                    status: value === 'all' ? '' : value,
+                                })
+                            }
                         >
-                            <RotateCcw className="h-3.5 w-3.5" /> Limpiar
-                        </Button>
-                    )}
+                            <SelectTrigger className="h-9.5 w-48 bg-card">
+                                <SelectValue placeholder="Todos los estados" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">
+                                    Todos los estados
+                                </SelectItem>
+                                {statuses.map((status) => (
+                                    <SelectItem
+                                        key={status.value}
+                                        value={status.value}
+                                    >
+                                        {status.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+
+                        {hasActiveFilters && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={clearFilters}
+                                className="gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" /> Limpiar
+                            </Button>
+                        )}
+                    </div>
                 </div>
 
                 {isFiltering ? (
@@ -383,7 +417,7 @@ export default function QuotationsIndex({
                                                     status={quotation.status}
                                                 />
                                             </TableCell>
-                                            <TableCell className="text-right font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
+                                            <TableCell className="text-right font-medium text-foreground/80 tabular-nums">
                                                 {formatCurrency(
                                                     quotation.subtotal,
                                                 )}
@@ -399,8 +433,11 @@ export default function QuotationsIndex({
                                                 )}
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
-                                                    {renderActions(quotation)}
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {renderActions(
+                                                        quotation,
+                                                        true,
+                                                    )}
                                                 </div>
                                             </TableCell>
                                         </TableRow>

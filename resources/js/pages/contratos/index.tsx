@@ -25,6 +25,7 @@ import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 import { download, index, show } from '@/routes/contratos';
+import { show as showQuotation } from '@/routes/cotizaciones';
 import type { BreadcrumbItem } from '@/types';
 import type { Contract } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
@@ -73,18 +74,24 @@ export default function ContractsIndex({ contracts, filters }: Props) {
                     description="Contratos generados a partir de cotizaciones aprobadas por los clientes"
                 />
 
-                <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
+                <div className="flex flex-wrap items-center gap-3">
                     <form
                         onSubmit={submitSearch}
-                        className="flex min-w-[240px] flex-1 gap-2 sm:max-w-sm"
+                        className="flex w-full max-w-md items-center gap-2 rounded-2xl border border-border/70 bg-card/80 p-1.5 shadow-2xs"
                     >
                         <SearchInput
                             value={search}
                             onChange={setSearch}
                             onClear={clearFilters}
                             placeholder="Buscar por número o cliente..."
+                            className="[&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-none [&_input]:focus-visible:ring-0"
                         />
-                        <Button type="submit" variant="secondary">
+                        <Button
+                            type="submit"
+                            variant="secondary"
+                            size="sm"
+                            className="h-8 rounded-xl px-3.5"
+                        >
                             Buscar
                         </Button>
                     </form>
@@ -189,7 +196,22 @@ export default function ContractsIndex({ contracts, filters }: Props) {
                                                 {contract.client?.name}
                                             </TableCell>
                                             <TableCell className="font-mono text-xs text-muted-foreground tabular-nums">
-                                                {contract.quotation?.folio}
+                                                {contract.quotation?.id ? (
+                                                    <Link
+                                                        href={showQuotation(
+                                                            contract.quotation
+                                                                .id,
+                                                        )}
+                                                        className="hover:text-foreground hover:underline"
+                                                    >
+                                                        {
+                                                            contract.quotation
+                                                                .folio
+                                                        }
+                                                    </Link>
+                                                ) : (
+                                                    contract.quotation?.folio
+                                                )}
                                             </TableCell>
                                             <TableCell className="text-xs font-medium text-muted-foreground tabular-nums">
                                                 {formatDate(
@@ -210,9 +232,10 @@ export default function ContractsIndex({ contracts, filters }: Props) {
                                                 />
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <div className="flex items-center justify-end gap-1.5">
+                                                <div className="flex items-center justify-end gap-1">
                                                     <ContractActions
                                                         contract={contract}
+                                                        compact
                                                     />
                                                 </div>
                                             </TableCell>
@@ -295,8 +318,8 @@ function PendingBalance({ contract }: { contract: Contract }) {
 
     if (contract.pending_total === 0) {
         return (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />{' '}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/90 px-2.5 py-0.5 text-xs font-medium text-emerald-700 shadow-2xs dark:border-emerald-800/70 dark:bg-emerald-950/80 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Pagado
             </span>
         );
@@ -309,20 +332,37 @@ function PendingBalance({ contract }: { contract: Contract }) {
     );
 }
 
-/** Botones de cada contrato: se usan en la tabla (escritorio) y en la tarjeta (celular). */
-function ContractActions({ contract }: { contract: Contract }) {
+/** Botones de cada contrato: compactos con tooltip en escritorio y con texto en tarjeta móvil. */
+function ContractActions({
+    contract,
+    compact = false,
+}: {
+    contract: Contract;
+    compact?: boolean;
+}) {
     return (
         <>
-            <Button
-                variant="secondary"
-                size="sm"
-                asChild
-                className="h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium shadow-2xs"
-            >
-                <Link href={show(contract.id)}>
-                    <Eye className="h-3.5 w-3.5" /> Ver Detalle
-                </Link>
-            </Button>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button
+                        variant="secondary"
+                        size={compact ? 'icon' : 'sm'}
+                        asChild
+                        className={
+                            compact
+                                ? 'h-8 w-8 rounded-lg shadow-2xs'
+                                : 'h-8 gap-1.5 rounded-lg px-2.5 text-xs font-medium shadow-2xs'
+                        }
+                        aria-label="Ver detalle del contrato"
+                    >
+                        <Link href={show(contract.id)}>
+                            <Eye className="h-3.5 w-3.5" />
+                            {!compact && 'Ver Detalle'}
+                        </Link>
+                    </Button>
+                </TooltipTrigger>
+                <TooltipContent>Ver detalle</TooltipContent>
+            </Tooltip>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button
