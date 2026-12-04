@@ -3,6 +3,7 @@ import { CalendarClock, FileText, Info, Landmark, Wallet } from 'lucide-react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import { InvoiceButton } from '@/components/payment-plan-dialogs';
+import { StatCardsSkeleton, TableSkeleton } from '@/components/skeletons';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -29,6 +30,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 import { cn } from '@/lib/utils';
@@ -101,6 +103,7 @@ export default function IvaIndex({
     totals,
     payments,
 }: Props) {
+    const { isFiltering } = useNavigationLoading();
     const selected = month ? months.find((m) => m.month === month) : null;
     const periodLabel = selected ? `${selected.label} ${year}` : `Año ${year}`;
     const periodAmounts: Amounts = selected ?? totals;
@@ -125,7 +128,7 @@ export default function IvaIndex({
         <>
             <Head title="IVA y Neto" />
 
-            <div className="space-y-6 p-4 md:p-6">
+            <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <Heading
                         title="IVA y Neto"
@@ -182,211 +185,75 @@ export default function IvaIndex({
                 />
 
                 {/* Totales del período elegido */}
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <SummaryCard
-                        title={`Facturado · ${periodLabel}`}
-                        value={periodAmounts.total}
-                        hint="Total de las facturas, con IVA incluido"
-                        icon={<FileText className="h-5 w-5" />}
-                        iconClass="from-slate-600 to-slate-800"
-                    />
-                    <SummaryCard
-                        title={`Neto · ${periodLabel}`}
-                        value={periodAmounts.net}
-                        hint="Lo que queda para la empresa"
-                        icon={<Wallet className="h-5 w-5" />}
-                        iconClass="from-emerald-500 to-teal-600"
-                        valueClass="text-emerald-600 dark:text-emerald-400"
-                    />
-                    <SummaryCard
-                        title={`IVA a pagar · ${periodLabel}`}
-                        value={periodAmounts.tax}
-                        hint={
-                            selected
-                                ? `F29: vence el ${formatDate(selected.f29_due)}`
-                                : 'Suma del IVA de los meses del año'
-                        }
-                        icon={<Landmark className="h-5 w-5" />}
-                        iconClass="from-amber-500 to-orange-600"
-                        valueClass="text-amber-600 dark:text-amber-400"
-                    />
-                </div>
-
-                {/* Resumen por mes de factura */}
-                <section className="space-y-3">
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                        IVA por mes de factura · {year}
-                    </h2>
-                    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
-                        <Table>
-                            <TableHeader>
-                                <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
-                                    <TableHead className={HEAD}>Mes</TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            HEAD,
-                                            'hidden text-right md:table-cell',
-                                        )}
-                                    >
-                                        Facturas
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            HEAD,
-                                            'hidden text-right md:table-cell',
-                                        )}
-                                    >
-                                        Facturado
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(
-                                            HEAD,
-                                            'hidden text-right sm:table-cell',
-                                        )}
-                                    >
-                                        Neto
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(HEAD, 'text-right')}
-                                    >
-                                        IVA
-                                    </TableHead>
-                                    <TableHead
-                                        className={cn(HEAD, 'text-right')}
-                                    >
-                                        F29 vence
-                                    </TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {months.map((m) => (
-                                    <TableRow
-                                        key={m.month}
-                                        onClick={() =>
-                                            go({
-                                                month:
-                                                    m.month === month
-                                                        ? 0
-                                                        : m.month,
-                                            })
-                                        }
-                                        className={cn(
-                                            'cursor-pointer transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50',
-                                            m.month === month &&
-                                                'bg-slate-100/80 dark:bg-slate-800/60',
-                                            m.count === 0 && 'text-slate-400',
-                                        )}
-                                    >
-                                        <TableCell className="font-medium">
-                                            {m.label}
-                                        </TableCell>
-                                        <TableCell className="hidden text-right md:table-cell">
-                                            {m.count || '—'}
-                                        </TableCell>
-                                        <TableCell className="hidden text-right md:table-cell">
-                                            {m.count
-                                                ? formatCurrency(m.total)
-                                                : '—'}
-                                        </TableCell>
-                                        <TableCell className="hidden text-right font-medium text-emerald-700 sm:table-cell dark:text-emerald-400">
-                                            {m.count
-                                                ? formatCurrency(m.net)
-                                                : '—'}
-                                        </TableCell>
-                                        <TableCell className="text-right font-medium text-amber-700 dark:text-amber-400">
-                                            {m.count
-                                                ? formatCurrency(m.tax)
-                                                : '—'}
-                                        </TableCell>
-                                        <TableCell className="text-right text-xs">
-                                            {m.count ? (
-                                                <div className="flex flex-col items-end gap-1">
-                                                    <span>
-                                                        {formatDate(m.f29_due)}
-                                                    </span>
-                                                    <PostponedBadge
-                                                        months={
-                                                            m.postponed_months
-                                                        }
-                                                    />
-                                                    <PostponeDialog
-                                                        year={year}
-                                                        row={m}
-                                                    />
-                                                </div>
-                                            ) : (
-                                                '—'
-                                            )}
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                            <TableFooter>
-                                <TableRow className="font-semibold">
-                                    <TableCell>Total {year}</TableCell>
-                                    <TableCell className="hidden text-right md:table-cell">
-                                        {totals.count}
-                                    </TableCell>
-                                    <TableCell className="hidden text-right md:table-cell">
-                                        {formatCurrency(totals.total)}
-                                    </TableCell>
-                                    <TableCell className="hidden text-right text-emerald-700 sm:table-cell dark:text-emerald-400">
-                                        {formatCurrency(totals.net)}
-                                    </TableCell>
-                                    <TableCell className="text-right text-amber-700 dark:text-amber-400">
-                                        {formatCurrency(totals.tax)}
-                                    </TableCell>
-                                    <TableCell />
-                                </TableRow>
-                            </TableFooter>
-                        </Table>
+                {isFiltering ? (
+                    <div className="space-y-6">
+                        <StatCardsSkeleton count={3} />
+                        <TableSkeleton rows={6} columns={6} />
                     </div>
-                    <p className="text-xs text-slate-500">
-                        Toca un mes para ver solo sus facturas; tócalo de nuevo
-                        para volver a todo el año.
-                    </p>
-                </section>
-
-                {/* Detalle de cada factura, agrupado por mes con su subtotal */}
-                <section className="space-y-3">
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                        Detalle de facturas · {periodLabel}
-                    </h2>
-
-                    {groups.length === 0 ? (
-                        <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 dark:border-slate-800/80">
-                            No hay facturas registradas en este período.
-                            Regístralas con el botón <strong>Factura</strong> de
-                            cada pago.
+                ) : (
+                    <>
+                        <div className="grid gap-4 sm:grid-cols-3">
+                            <SummaryCard
+                                title={`Facturado · ${periodLabel}`}
+                                value={periodAmounts.total}
+                                hint="Total de las facturas, con IVA incluido"
+                                icon={<FileText className="h-5 w-5" />}
+                                iconClass="from-slate-600 to-slate-800"
+                            />
+                            <SummaryCard
+                                title={`Neto · ${periodLabel}`}
+                                value={periodAmounts.net}
+                                hint="Lo que queda para la empresa"
+                                icon={<Wallet className="h-5 w-5" />}
+                                iconClass="from-emerald-500 to-teal-600"
+                                valueClass="text-emerald-600 dark:text-emerald-400"
+                            />
+                            <SummaryCard
+                                title={`IVA a pagar · ${periodLabel}`}
+                                value={periodAmounts.tax}
+                                hint={
+                                    selected
+                                        ? `F29: vence el ${formatDate(selected.f29_due)}`
+                                        : 'Suma del IVA de los meses del año'
+                                }
+                                icon={<Landmark className="h-5 w-5" />}
+                                iconClass="from-amber-500 to-orange-600"
+                                valueClass="text-amber-600 dark:text-amber-400"
+                            />
                         </div>
-                    ) : (
-                        <>
-                            {/* Escritorio: una tabla con un bloque por mes */}
-                            <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs lg:block dark:border-slate-800/80">
+
+                        {/* Resumen por mes de factura */}
+                        <section className="space-y-3">
+                            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                                IVA por mes de factura · {year}
+                            </h2>
+                            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
                                 <Table>
                                     <TableHeader>
                                         <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
                                             <TableHead className={HEAD}>
-                                                Factura
-                                            </TableHead>
-                                            <TableHead className={HEAD}>
-                                                Cliente
-                                            </TableHead>
-                                            <TableHead className={HEAD}>
-                                                Concepto
+                                                Mes
                                             </TableHead>
                                             <TableHead
                                                 className={cn(
                                                     HEAD,
-                                                    'text-right',
+                                                    'hidden text-right md:table-cell',
                                                 )}
                                             >
-                                                Total
+                                                Facturas
                                             </TableHead>
                                             <TableHead
                                                 className={cn(
                                                     HEAD,
-                                                    'text-right',
+                                                    'hidden text-right md:table-cell',
+                                                )}
+                                            >
+                                                Facturado
+                                            </TableHead>
+                                            <TableHead
+                                                className={cn(
+                                                    HEAD,
+                                                    'hidden text-right sm:table-cell',
                                                 )}
                                             >
                                                 Neto
@@ -399,175 +266,370 @@ export default function IvaIndex({
                                             >
                                                 IVA
                                             </TableHead>
+                                            <TableHead
+                                                className={cn(
+                                                    HEAD,
+                                                    'text-right',
+                                                )}
+                                            >
+                                                F29 vence
+                                            </TableHead>
                                         </TableRow>
                                     </TableHeader>
-                                    {groups.map(({ month: m, rows }) => (
-                                        <TableBody key={m.month}>
-                                            <TableRow className="bg-slate-50/60 hover:bg-slate-50/60 dark:bg-slate-900/40">
-                                                <TableCell
-                                                    colSpan={6}
-                                                    className="py-2 text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300"
-                                                >
-                                                    {m.label} {year} · {m.count}{' '}
-                                                    {m.count === 1
-                                                        ? 'factura'
-                                                        : 'facturas'}{' '}
-                                                    · F29 vence el{' '}
-                                                    {formatDate(m.f29_due)}
-                                                    {m.postponed_months > 0 &&
-                                                        ` (postergado ${m.postponed_months} ${m.postponed_months === 1 ? 'mes' : 'meses'})`}
+                                    <TableBody>
+                                        {months.map((m) => (
+                                            <TableRow
+                                                key={m.month}
+                                                onClick={() =>
+                                                    go({
+                                                        month:
+                                                            m.month === month
+                                                                ? 0
+                                                                : m.month,
+                                                    })
+                                                }
+                                                className={cn(
+                                                    'cursor-pointer transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50',
+                                                    m.month === month &&
+                                                        'bg-slate-100/80 dark:bg-slate-800/60',
+                                                    m.count === 0 &&
+                                                        'text-slate-400',
+                                                )}
+                                            >
+                                                <TableCell className="font-medium">
+                                                    {m.label}
                                                 </TableCell>
-                                            </TableRow>
-                                            {rows.map((p) => (
-                                                <TableRow key={p.id}>
-                                                    <TableCell className="text-xs">
-                                                        <span className="font-medium text-slate-800 dark:text-slate-200">
-                                                            N°{' '}
-                                                            {p.invoice_number ||
-                                                                's/n'}
-                                                        </span>
-                                                        <span className="block text-slate-500">
-                                                            {formatDate(
-                                                                p.invoice_date,
-                                                            )}
-                                                        </span>
-                                                        {p.contract_id && (
-                                                            <div className="mt-1">
-                                                                <InvoiceButton
-                                                                    contractId={
-                                                                        p.contract_id
-                                                                    }
-                                                                    payment={p}
-                                                                />
-                                                            </div>
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell className="min-w-36 font-medium whitespace-normal">
-                                                        {p.client ??
-                                                            'Sin cliente'}
-                                                        <ContractLink
-                                                            payment={p}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="min-w-40 whitespace-normal text-slate-600 dark:text-slate-300">
-                                                        {p.label}
-                                                        <CollectionStatus
-                                                            payment={p}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-right">
-                                                        {formatCurrency(
-                                                            p.total,
-                                                        )}
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
-                                                        {formatCurrency(p.net)}
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-medium text-amber-700 dark:text-amber-400">
-                                                        {formatCurrency(p.tax)}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))}
-                                            <TableRow className="border-b-2 border-slate-200 font-semibold hover:bg-transparent dark:border-slate-700">
-                                                <TableCell
-                                                    colSpan={3}
-                                                    className="text-right text-xs text-slate-500 uppercase"
-                                                >
-                                                    Subtotal {m.label}
+                                                <TableCell className="hidden text-right md:table-cell">
+                                                    {m.count || '—'}
                                                 </TableCell>
-                                                <TableCell className="text-right">
-                                                    {formatCurrency(m.total)}
+                                                <TableCell className="hidden text-right md:table-cell">
+                                                    {m.count
+                                                        ? formatCurrency(
+                                                              m.total,
+                                                          )
+                                                        : '—'}
                                                 </TableCell>
-                                                <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
-                                                    {formatCurrency(m.net)}
+                                                <TableCell className="hidden text-right font-medium text-emerald-700 sm:table-cell dark:text-emerald-400">
+                                                    {m.count
+                                                        ? formatCurrency(m.net)
+                                                        : '—'}
                                                 </TableCell>
-                                                <TableCell className="text-right text-amber-700 dark:text-amber-400">
-                                                    {formatCurrency(m.tax)}
+                                                <TableCell className="text-right font-medium text-amber-700 dark:text-amber-400">
+                                                    {m.count
+                                                        ? formatCurrency(m.tax)
+                                                        : '—'}
                                                 </TableCell>
-                                            </TableRow>
-                                        </TableBody>
-                                    ))}
-                                    {groups.length > 1 && (
-                                        <TableFooter>
-                                            <TableRow className="font-semibold">
-                                                <TableCell
-                                                    colSpan={3}
-                                                    className="text-right text-xs uppercase"
-                                                >
-                                                    Total {year}
-                                                </TableCell>
-                                                <TableCell className="text-right">
-                                                    {formatCurrency(
-                                                        totals.total,
+                                                <TableCell className="text-right text-xs">
+                                                    {m.count ? (
+                                                        <div className="flex flex-col items-end gap-1">
+                                                            <span>
+                                                                {formatDate(
+                                                                    m.f29_due,
+                                                                )}
+                                                            </span>
+                                                            <PostponedBadge
+                                                                months={
+                                                                    m.postponed_months
+                                                                }
+                                                            />
+                                                            <PostponeDialog
+                                                                year={year}
+                                                                row={m}
+                                                            />
+                                                        </div>
+                                                    ) : (
+                                                        '—'
                                                     )}
                                                 </TableCell>
-                                                <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
-                                                    {formatCurrency(totals.net)}
-                                                </TableCell>
-                                                <TableCell className="text-right text-amber-700 dark:text-amber-400">
-                                                    {formatCurrency(totals.tax)}
-                                                </TableCell>
                                             </TableRow>
-                                        </TableFooter>
-                                    )}
+                                        ))}
+                                    </TableBody>
+                                    <TableFooter>
+                                        <TableRow className="font-semibold">
+                                            <TableCell>Total {year}</TableCell>
+                                            <TableCell className="hidden text-right md:table-cell">
+                                                {totals.count}
+                                            </TableCell>
+                                            <TableCell className="hidden text-right md:table-cell">
+                                                {formatCurrency(totals.total)}
+                                            </TableCell>
+                                            <TableCell className="hidden text-right text-emerald-700 sm:table-cell dark:text-emerald-400">
+                                                {formatCurrency(totals.net)}
+                                            </TableCell>
+                                            <TableCell className="text-right text-amber-700 dark:text-amber-400">
+                                                {formatCurrency(totals.tax)}
+                                            </TableCell>
+                                            <TableCell />
+                                        </TableRow>
+                                    </TableFooter>
                                 </Table>
                             </div>
+                            <p className="text-xs text-slate-500">
+                                Toca un mes para ver solo sus facturas; tócalo
+                                de nuevo para volver a todo el año.
+                            </p>
+                        </section>
 
-                            {/* Celular y tablet: un bloque por mes con tarjetas */}
-                            <div className="space-y-5 lg:hidden">
-                                {groups.map(({ month: m, rows }) => (
-                                    <div key={m.month} className="space-y-3">
-                                        <div className="border-b border-slate-200 pb-1 dark:border-slate-700">
-                                            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                                                <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                    {m.label} {year}
-                                                </p>
-                                                <p className="text-xs text-slate-500">
-                                                    Neto{' '}
-                                                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                                                        {formatCurrency(m.net)}
-                                                    </span>
-                                                    {' · '}IVA{' '}
-                                                    <span className="font-semibold text-amber-700 dark:text-amber-400">
-                                                        {formatCurrency(m.tax)}
-                                                    </span>
-                                                </p>
-                                            </div>
-                                            <p className="text-xs text-slate-500">
-                                                F29 vence el{' '}
-                                                {formatDate(m.f29_due)}
-                                                {m.postponed_months > 0 &&
-                                                    ` (postergado ${m.postponed_months} ${m.postponed_months === 1 ? 'mes' : 'meses'})`}
-                                            </p>
-                                        </div>
-                                        <div className="grid gap-3 md:grid-cols-2">
-                                            {rows.map((p) => (
-                                                <PaymentCard
-                                                    key={p.id}
-                                                    payment={p}
-                                                />
-                                            ))}
-                                        </div>
+                        {/* Detalle de cada factura, agrupado por mes con su subtotal */}
+                        <section className="space-y-3">
+                            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                                Detalle de facturas · {periodLabel}
+                            </h2>
+
+                            {groups.length === 0 ? (
+                                <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 dark:border-slate-800/80">
+                                    No hay facturas registradas en este período.
+                                    Regístralas con el botón{' '}
+                                    <strong>Factura</strong> de cada pago.
+                                </div>
+                            ) : (
+                                <>
+                                    {/* Escritorio: una tabla con un bloque por mes */}
+                                    <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs lg:block dark:border-slate-800/80">
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
+                                                    <TableHead className={HEAD}>
+                                                        Factura
+                                                    </TableHead>
+                                                    <TableHead className={HEAD}>
+                                                        Cliente
+                                                    </TableHead>
+                                                    <TableHead className={HEAD}>
+                                                        Concepto
+                                                    </TableHead>
+                                                    <TableHead
+                                                        className={cn(
+                                                            HEAD,
+                                                            'text-right',
+                                                        )}
+                                                    >
+                                                        Total
+                                                    </TableHead>
+                                                    <TableHead
+                                                        className={cn(
+                                                            HEAD,
+                                                            'text-right',
+                                                        )}
+                                                    >
+                                                        Neto
+                                                    </TableHead>
+                                                    <TableHead
+                                                        className={cn(
+                                                            HEAD,
+                                                            'text-right',
+                                                        )}
+                                                    >
+                                                        IVA
+                                                    </TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            {groups.map(
+                                                ({ month: m, rows }) => (
+                                                    <TableBody key={m.month}>
+                                                        <TableRow className="bg-slate-50/60 hover:bg-slate-50/60 dark:bg-slate-900/40">
+                                                            <TableCell
+                                                                colSpan={6}
+                                                                className="py-2 text-xs font-semibold tracking-wider text-slate-600 uppercase dark:text-slate-300"
+                                                            >
+                                                                {m.label} {year}{' '}
+                                                                · {m.count}{' '}
+                                                                {m.count === 1
+                                                                    ? 'factura'
+                                                                    : 'facturas'}{' '}
+                                                                · F29 vence el{' '}
+                                                                {formatDate(
+                                                                    m.f29_due,
+                                                                )}
+                                                                {m.postponed_months >
+                                                                    0 &&
+                                                                    ` (postergado ${m.postponed_months} ${m.postponed_months === 1 ? 'mes' : 'meses'})`}
+                                                            </TableCell>
+                                                        </TableRow>
+                                                        {rows.map((p) => (
+                                                            <TableRow
+                                                                key={p.id}
+                                                            >
+                                                                <TableCell className="text-xs">
+                                                                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                                                                        N°{' '}
+                                                                        {p.invoice_number ||
+                                                                            's/n'}
+                                                                    </span>
+                                                                    <span className="block text-slate-500">
+                                                                        {formatDate(
+                                                                            p.invoice_date,
+                                                                        )}
+                                                                    </span>
+                                                                    {p.contract_id && (
+                                                                        <div className="mt-1">
+                                                                            <InvoiceButton
+                                                                                contractId={
+                                                                                    p.contract_id
+                                                                                }
+                                                                                payment={
+                                                                                    p
+                                                                                }
+                                                                            />
+                                                                        </div>
+                                                                    )}
+                                                                </TableCell>
+                                                                <TableCell className="min-w-36 font-medium whitespace-normal">
+                                                                    {p.client ??
+                                                                        'Sin cliente'}
+                                                                    <ContractLink
+                                                                        payment={
+                                                                            p
+                                                                        }
+                                                                    />
+                                                                </TableCell>
+                                                                <TableCell className="min-w-40 whitespace-normal text-slate-600 dark:text-slate-300">
+                                                                    {p.label}
+                                                                    <CollectionStatus
+                                                                        payment={
+                                                                            p
+                                                                        }
+                                                                    />
+                                                                </TableCell>
+                                                                <TableCell className="text-right">
+                                                                    {formatCurrency(
+                                                                        p.total,
+                                                                    )}
+                                                                </TableCell>
+                                                                <TableCell className="text-right font-medium text-emerald-700 dark:text-emerald-400">
+                                                                    {formatCurrency(
+                                                                        p.net,
+                                                                    )}
+                                                                </TableCell>
+                                                                <TableCell className="text-right font-medium text-amber-700 dark:text-amber-400">
+                                                                    {formatCurrency(
+                                                                        p.tax,
+                                                                    )}
+                                                                </TableCell>
+                                                            </TableRow>
+                                                        ))}
+                                                        <TableRow className="border-b-2 border-slate-200 font-semibold hover:bg-transparent dark:border-slate-700">
+                                                            <TableCell
+                                                                colSpan={3}
+                                                                className="text-right text-xs text-slate-500 uppercase"
+                                                            >
+                                                                Subtotal{' '}
+                                                                {m.label}
+                                                            </TableCell>
+                                                            <TableCell className="text-right">
+                                                                {formatCurrency(
+                                                                    m.total,
+                                                                )}
+                                                            </TableCell>
+                                                            <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
+                                                                {formatCurrency(
+                                                                    m.net,
+                                                                )}
+                                                            </TableCell>
+                                                            <TableCell className="text-right text-amber-700 dark:text-amber-400">
+                                                                {formatCurrency(
+                                                                    m.tax,
+                                                                )}
+                                                            </TableCell>
+                                                        </TableRow>
+                                                    </TableBody>
+                                                ),
+                                            )}
+                                            {groups.length > 1 && (
+                                                <TableFooter>
+                                                    <TableRow className="font-semibold">
+                                                        <TableCell
+                                                            colSpan={3}
+                                                            className="text-right text-xs uppercase"
+                                                        >
+                                                            Total {year}
+                                                        </TableCell>
+                                                        <TableCell className="text-right">
+                                                            {formatCurrency(
+                                                                totals.total,
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell className="text-right text-emerald-700 dark:text-emerald-400">
+                                                            {formatCurrency(
+                                                                totals.net,
+                                                            )}
+                                                        </TableCell>
+                                                        <TableCell className="text-right text-amber-700 dark:text-amber-400">
+                                                            {formatCurrency(
+                                                                totals.tax,
+                                                            )}
+                                                        </TableCell>
+                                                    </TableRow>
+                                                </TableFooter>
+                                            )}
+                                        </Table>
                                     </div>
-                                ))}
-                            </div>
-                        </>
-                    )}
-                </section>
 
-                <div className="flex gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/60 p-4 text-sm text-slate-600 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-300">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
-                    <p>
-                        El IVA se agrupa por la{' '}
-                        <strong>fecha de factura</strong> de cada pago y se
-                        declara en el F29 del mes siguiente (con factura
-                        electrónica vence el día 20). El neto y el IVA se
-                        separan según la cotización de cada contrato. Es una
-                        referencia: al IVA de las ventas se le descuenta el IVA
-                        de las compras (crédito fiscal), que este sistema no
-                        registra.
-                    </p>
-                </div>
+                                    {/* Celular y tablet: un bloque por mes con tarjetas */}
+                                    <div className="space-y-5 lg:hidden">
+                                        {groups.map(({ month: m, rows }) => (
+                                            <div
+                                                key={m.month}
+                                                className="space-y-3"
+                                            >
+                                                <div className="border-b border-slate-200 pb-1 dark:border-slate-700">
+                                                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                                            {m.label} {year}
+                                                        </p>
+                                                        <p className="text-xs text-slate-500">
+                                                            Neto{' '}
+                                                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                                                                {formatCurrency(
+                                                                    m.net,
+                                                                )}
+                                                            </span>
+                                                            {' · '}IVA{' '}
+                                                            <span className="font-semibold text-amber-700 dark:text-amber-400">
+                                                                {formatCurrency(
+                                                                    m.tax,
+                                                                )}
+                                                            </span>
+                                                        </p>
+                                                    </div>
+                                                    <p className="text-xs text-slate-500">
+                                                        F29 vence el{' '}
+                                                        {formatDate(m.f29_due)}
+                                                        {m.postponed_months >
+                                                            0 &&
+                                                            ` (postergado ${m.postponed_months} ${m.postponed_months === 1 ? 'mes' : 'meses'})`}
+                                                    </p>
+                                                </div>
+                                                <div className="grid gap-3 md:grid-cols-2">
+                                                    {rows.map((p) => (
+                                                        <PaymentCard
+                                                            key={p.id}
+                                                            payment={p}
+                                                        />
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </>
+                            )}
+                        </section>
+
+                        <div className="flex gap-3 rounded-2xl border border-blue-200/70 bg-blue-50/60 p-4 text-sm text-slate-600 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-slate-300">
+                            <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                            <p>
+                                El IVA se agrupa por la{' '}
+                                <strong>fecha de factura</strong> de cada pago y
+                                se declara en el F29 del mes siguiente (con
+                                factura electrónica vence el día 20). El neto y
+                                el IVA se separan según la cotización de cada
+                                contrato. Es una referencia: al IVA de las
+                                ventas se le descuenta el IVA de las compras
+                                (crédito fiscal), que este sistema no registra.
+                            </p>
+                        </div>
+                    </>
+                )}
             </div>
         </>
     );
