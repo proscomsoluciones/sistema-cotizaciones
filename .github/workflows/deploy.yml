@@ -26,7 +26,7 @@ jobs:
           coverage: none
       - run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
       # Se compila en GitHub y no en el VPS (React + Vite)
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.1.0
         with:
           node-version: 22
           cache: npm
