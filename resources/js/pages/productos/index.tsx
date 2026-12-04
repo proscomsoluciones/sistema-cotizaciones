@@ -1,6 +1,6 @@
 import { Head, router } from '@inertiajs/react';
 import { Pencil, Trash2 } from 'lucide-react';
-import type { FormEvent} from 'react';
+import type { FormEvent } from 'react';
 import { useState } from 'react';
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import Heading from '@/components/heading';
@@ -9,120 +9,201 @@ import { ProductDialog } from '@/components/product-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/currency';
 import { destroy, index } from '@/routes/productos';
 import type { BreadcrumbItem } from '@/types';
 import type { Product } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
 
+type ProductRow = Product & { quotations_count: number };
+
 type Props = {
-    products: Paginated<Product>;
-    filters: { search?: string };
+    products: Paginated<ProductRow>;
+    filters: { search?: string; status?: 'active' | 'inactive' | null };
 };
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Productos', href: index() }];
 
+const headClass = 'py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500';
+
+function StatusBadge({ active }: { active: boolean }) {
+    return (
+        <Badge
+            variant={active ? 'default' : 'secondary'}
+            className={active ? 'border-emerald-300 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : ''}
+        >
+            {active ? 'Activo' : 'Inactivo'}
+        </Badge>
+    );
+}
+
+function usageText(count: number) {
+    if (count === 0) {
+        return 'Sin uso';
+    }
+
+    return count === 1 ? '1 cotización' : `${count} cotizaciones`;
+}
+
+function Actions({ product }: { product: ProductRow }) {
+    const used = product.quotations_count;
+
+    return (
+        <div className="flex justify-end gap-1.5">
+            <ProductDialog
+                product={product}
+                trigger={
+                    <Button variant="ghost" size="icon" title="Editar producto">
+                        <Pencil className="h-4 w-4" />
+                    </Button>
+                }
+            />
+            <ConfirmDeleteDialog
+                trigger={
+                    <Button variant="ghost" size="icon" title="Eliminar producto">
+                        <Trash2 className="h-4 w-4" />
+                    </Button>
+                }
+                title={`Eliminar ${product.name}`}
+                description={
+                    used > 0
+                        ? `Está en ${usageText(used)}; esas cotizaciones conservan su detalle, pero se pierde el vínculo con el catálogo. Si ya no lo ofreces, es mejor editarlo y dejarlo inactivo. Esta acción no se puede deshacer.`
+                        : 'Esta acción no se puede deshacer.'
+                }
+                url={destroy(product.id).url}
+            />
+        </div>
+    );
+}
+
 export default function ProductsIndex({ products, filters }: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
+    // La columna de código solo se muestra si algún producto lo tiene
+    const showSku = products.data.some((product) => product.sku);
+
+    function applyFilters(next: Partial<{ search: string; status: string }>) {
+        router.get(index().url, { search, status: filters.status ?? '', ...next }, { preserveState: true, replace: true });
+    }
 
     function submitSearch(e: FormEvent) {
         e.preventDefault();
-        router.get(index().url, { search }, { preserveState: true, replace: true });
+        applyFilters({ search });
     }
+
+    const empty = 'No hay productos o servicios registrados que coincidan con la búsqueda.';
 
     return (
         <>
             <Head title="Productos" />
 
-            <div className="space-y-6 p-4 md:p-6 lg:p-8 w-full max-w-7xl mx-auto">
+            <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6 lg:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <Heading title="Catálogo de Productos y Servicios" description="Administra los ítems predefinidos para agilizar tus cotizaciones" />
                     <ProductDialog />
                 </div>
 
-                <form onSubmit={submitSearch} className="flex max-w-sm gap-2">
-                    <Input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Buscar por nombre..."
-                        className="bg-card"
-                    />
-                    <Button type="submit" variant="secondary">
-                        Buscar
-                    </Button>
-                </form>
+                <div className="flex flex-wrap items-center gap-3">
+                    <form onSubmit={submitSearch} className="flex w-full max-w-sm gap-2">
+                        <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre..." className="bg-card" />
+                        <Button type="submit" variant="secondary">
+                            Buscar
+                        </Button>
+                    </form>
 
-                <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs dark:border-slate-800/80">
+                    <Select value={filters.status ?? 'all'} onValueChange={(value) => applyFilters({ status: value === 'all' ? '' : value })}>
+                        <SelectTrigger className="w-44 bg-card">
+                            <SelectValue placeholder="Todos" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">Todos</SelectItem>
+                            <SelectItem value="active">Activos</SelectItem>
+                            <SelectItem value="inactive">Inactivos</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+
+                {/* Escritorio: tabla */}
+                <div className="hidden overflow-hidden rounded-2xl border border-slate-200/80 bg-card shadow-xs md:block dark:border-slate-800/80">
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Nombre</TableHead>
-                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">SKU / Código</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Precio</TableHead>
-                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Unidad</TableHead>
-                                <TableHead className="hidden py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Estado</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Acciones</TableHead>
+                                <TableHead className={headClass}>Nombre</TableHead>
+                                {showSku && <TableHead className={headClass}>Código</TableHead>}
+                                <TableHead className={headClass}>Precio neto</TableHead>
+                                <TableHead className={headClass}>Unidad</TableHead>
+                                <TableHead className={headClass}>Usado en</TableHead>
+                                <TableHead className={headClass}>Estado</TableHead>
+                                <TableHead className={`${headClass} text-right`}>Acciones</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {products.data.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={6} className="py-12 text-center text-slate-500">
-                                        No hay productos o servicios registrados que coincidan con la búsqueda.
+                                    <TableCell colSpan={7} className="py-12 text-center text-slate-500">
+                                        {empty}
                                     </TableCell>
                                 </TableRow>
                             )}
                             {products.data.map((product) => (
                                 <TableRow key={product.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
-                                    <TableCell className="font-semibold whitespace-normal text-slate-900 dark:text-slate-100">
-                                        {product.name}
-                                        {/* Celular: código, unidad y estado van bajo el nombre (las columnas se ocultan) */}
-                                        <p className="mt-0.5 text-xs font-normal text-slate-500 md:hidden">
-                                            {[product.sku, product.unit, product.active ? 'Activo' : 'Inactivo'].filter(Boolean).join(' · ')}
-                                        </p>
+                                    <TableCell className="min-w-56 whitespace-normal">
+                                        <p className="font-semibold text-slate-900 dark:text-slate-100">{product.name}</p>
+                                        {product.description && (
+                                            <p className="mt-0.5 line-clamp-1 text-xs text-slate-500" title={product.description}>
+                                                {product.description}
+                                            </p>
+                                        )}
                                     </TableCell>
-                                    <TableCell className="hidden font-mono text-xs text-slate-500 md:table-cell">{product.sku ?? '—'}</TableCell>
+                                    {showSku && <TableCell className="font-mono text-xs text-slate-500">{product.sku ?? '—'}</TableCell>}
                                     <TableCell className="font-medium text-slate-900 dark:text-slate-100">{formatCurrency(product.unit_price)}</TableCell>
-                                    <TableCell className="hidden text-xs text-slate-500 md:table-cell">{product.unit}</TableCell>
-                                    <TableCell className="hidden md:table-cell">
-                                        <Badge variant={product.active ? 'default' : 'secondary'} className={product.active ? 'bg-emerald-500/15 text-emerald-700 border-emerald-300 dark:text-emerald-300' : ''}>
-                                            {product.active ? 'Activo' : 'Inactivo'}
-                                        </Badge>
+                                    <TableCell className="text-xs text-slate-500">{product.unit}</TableCell>
+                                    <TableCell className={`text-xs ${product.quotations_count ? 'text-slate-700 dark:text-slate-300' : 'text-slate-400'}`}>
+                                        {usageText(product.quotations_count)}
+                                    </TableCell>
+                                    <TableCell>
+                                        <StatusBadge active={product.active} />
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <div className="flex justify-end gap-1.5">
-                                            <ProductDialog
-                                                product={product}
-                                                trigger={
-                                                    <Button variant="ghost" size="icon" title="Editar producto">
-                                                        <Pencil className="h-4 w-4" />
-                                                    </Button>
-                                                }
-                                            />
-                                            <ConfirmDeleteDialog
-                                                trigger={
-                                                    <Button variant="ghost" size="icon" title="Eliminar producto">
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                }
-                                                title={`Eliminar ${product.name}`}
-                                                description="Esta acción no se puede deshacer."
-                                                url={destroy(product.id).url}
-                                            />
-                                        </div>
+                                        <Actions product={product} />
                                     </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
+                </div>
+
+                {/* Celular: tarjetas */}
+                <div className="space-y-3 md:hidden">
+                    {products.data.length === 0 && (
+                        <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 dark:border-slate-800/80">
+                            {empty}
+                        </div>
+                    )}
+                    {products.data.map((product) => (
+                        <div key={product.id} className="space-y-2 rounded-2xl border border-slate-200/80 bg-card p-4 shadow-xs dark:border-slate-800/80">
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <p className="font-semibold text-slate-900 dark:text-slate-100">{product.name}</p>
+                                    {product.description && <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">{product.description}</p>}
+                                </div>
+                                <StatusBadge active={product.active} />
+                            </div>
+
+                            <div className="flex items-end justify-between gap-3 border-t border-slate-100 pt-2 dark:border-slate-800/60">
+                                <div>
+                                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                        {formatCurrency(product.unit_price)} <span className="text-xs font-normal text-slate-500">neto / {product.unit}</span>
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                        {[product.sku, usageText(product.quotations_count)].filter(Boolean).join(' · ')}
+                                    </p>
+                                </div>
+                                <Actions product={product} />
+                            </div>
+                        </div>
+                    ))}
                 </div>
 
                 <Pagination paginated={products} />

@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -16,17 +17,22 @@ class ProductController extends Controller
     {
         $perPage = in_array($request->integer('per_page'), [10, 25, 50, 100]) ? $request->integer('per_page') : 10;
 
+        $status = in_array($request->string('status')->toString(), ['active', 'inactive'], true) ? $request->string('status')->toString() : null;
+
         $products = Product::query()
+            // Cuántas cotizaciones distintas usan cada producto
+            ->withCount(['quotationItems as quotations_count' => fn ($query) => $query->select(DB::raw('count(distinct quotation_id)'))])
             ->when($request->string('search')->toString(), function ($query, $search) {
                 $query->where('name', 'like', "%{$search}%");
             })
+            ->when($status, fn ($query) => $query->where('active', $status === 'active'))
             ->orderBy('name')
             ->paginate($perPage)
             ->withQueryString();
 
         return Inertia::render('productos/index', [
             'products' => $products,
-            'filters' => $request->only('search'),
+            'filters' => [...$request->only('search'), 'status' => $status],
         ]);
     }
 
