@@ -211,6 +211,40 @@ class Quotation extends Model
         return app(PaymentPlanBuilder::class)->build((float) $this->total, $this->payment_template, $this->installments_count);
     }
 
+    /**
+     * Cuotas de la forma de pago con su neto e IVA. Cada cuota se separa con la tasa de
+     * la cotización y la última absorbe el redondeo, así las sumas cuadran con los totales.
+     *
+     * @return list<array{number: int, label: string, percentage: float|int|null, net: float, tax: float, total: float}>
+     */
+    public function paymentScheduleBreakdown(): array
+    {
+        $schedule = array_values($this->paymentSchedule());
+        $total = (float) $this->total;
+        $net = (float) $this->subtotal;
+        $rows = [];
+        $allocatedNet = 0.0;
+
+        foreach ($schedule as $index => $row) {
+            $isLast = $index === count($schedule) - 1;
+            $rowNet = $isLast || $total <= 0
+                ? round($net - $allocatedNet)
+                : round($net * $row['amount'] / $total);
+            $allocatedNet += $rowNet;
+
+            $rows[] = [
+                'number' => $index + 1,
+                'label' => $row['label'],
+                'percentage' => $row['percentage'],
+                'net' => $rowNet,
+                'tax' => round($row['amount'] - $rowNet),
+                'total' => (float) $row['amount'],
+            ];
+        }
+
+        return $rows;
+    }
+
     public function paymentLabel(): ?string
     {
         return PaymentPlanBuilder::label($this->payment_template, $this->installments_count);

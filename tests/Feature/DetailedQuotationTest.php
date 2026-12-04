@@ -131,3 +131,26 @@ test('installments are split in whole pesos and add up to the total', function (
     expect($amounts)->toBe([634666.0, 634666.0, 634668.0])
         ->and(array_sum($amounts))->toBe(1904000.0);
 });
+
+test('la forma de pago separa neto e IVA por cuota y las sumas cuadran con la cotización', function () {
+    $client = Client::create(['name' => 'Cliente cuotas', 'email' => 'cuotas@test.cl']);
+    $quotation = Quotation::create([
+        'client_id' => $client->id,
+        'status' => QuotationStatus::Draft,
+        'issue_date' => '2026-12-03',
+        'subtotal' => 720000,
+        'tax_rate' => 19,
+        'tax_amount' => 136800,
+        'total' => 856800,
+        'payment_template' => 'installments',
+        'installments_count' => 12,
+    ]);
+
+    $rows = $quotation->paymentScheduleBreakdown();
+
+    expect($rows)->toHaveCount(12)
+        ->and($rows[0])->toMatchArray(['number' => 1, 'net' => 60000.0, 'tax' => 11400.0, 'total' => 71400.0])
+        ->and(array_sum(array_column($rows, 'net')))->toEqual(720000)
+        ->and(array_sum(array_column($rows, 'tax')))->toEqual(136800)
+        ->and(array_sum(array_column($rows, 'total')))->toEqual(856800);
+});

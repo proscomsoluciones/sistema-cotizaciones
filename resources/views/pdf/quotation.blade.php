@@ -6,7 +6,7 @@ $items = $quotation->items;
 $isGlobal = $quotation->isGlobalPricing();
 $showQuantity = ! $isGlobal && $items->contains(fn ($item) => (float) $item->quantity != 1.0);
 $taxLabel = 'IVA '.rtrim(rtrim(number_format((float) $quotation->tax_rate, 2, ',', '.'), '0'), ',').'%';
-$schedule = $quotation->paymentSchedule();
+$schedule = $quotation->paymentScheduleBreakdown();
 $paymentLabel = $quotation->paymentLabel();
 $validityDays = $quotation->validityDays();
 $scope = $quotation->scope ?? [];
@@ -53,7 +53,8 @@ $footerText = config('company.name').' (RUT '.config('company.rut').') — '.con
         table.stages .num { text-align: right; white-space: nowrap; }
         table.stages .center { text-align: center; white-space: nowrap; }
         table.stages tr.total td { background: #eef2f7; font-weight: bold; color: #0A2540; }
-        .payment { margin-top: 12px; padding: 8px 10px; border-left: 4px solid #0A2540; background: #f1f5f9; font-size: 9.5px; }
+        table.stages.compact th, table.stages.compact td { padding: 3.5px 6px; }
+        table.stages tr { page-break-inside: avoid; }
         .conditions li { color: #334155; }
         .keep-together { page-break-inside: avoid; }
         .signatures { width: 100%; margin-top: 60px; }
@@ -183,12 +184,36 @@ $footerText = config('company.name').' (RUT '.config('company.rut').') — '.con
     @endif
 
     @if(count($schedule) > 0)
-        <div class="payment">
-            <strong>Forma de Pago:</strong>
-            @foreach($schedule as $row)
-                {{ $row['label'] }}: <strong>{{ Money::clp($row['amount']) }}</strong>@if(! $loop->last); @endif
-            @endforeach
-            (montos con IVA incluido).
+        <div>
+            <h2>Forma de Pago{{ $quotation->paymentLabel() ? ' — '.$quotation->paymentLabel() : '' }}</h2>
+            <table class="stages compact">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">N°</th>
+                        <th>Cuota</th>
+                        <th class="num" style="width: 18%;">Neto</th>
+                        <th class="num" style="width: 16%;">{{ $taxLabel }}</th>
+                        <th class="num" style="width: 18%;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($schedule as $row)
+                        <tr>
+                            <td class="center">{{ $row['number'] }}</td>
+                            <td>{{ $row['label'] }}</td>
+                            <td class="num">{{ Money::clp($row['net']) }}</td>
+                            <td class="num">{{ Money::clp($row['tax']) }}</td>
+                            <td class="num">{{ Money::clp($row['total']) }}</td>
+                        </tr>
+                    @endforeach
+                    <tr class="total">
+                        <td colspan="2">TOTAL ({{ count($schedule) }} {{ count($schedule) === 1 ? 'cuota' : 'cuotas' }})</td>
+                        <td class="num">{{ Money::clp(array_sum(array_column($schedule, 'net'))) }}</td>
+                        <td class="num">{{ Money::clp(array_sum(array_column($schedule, 'tax'))) }}</td>
+                        <td class="num">{{ Money::clp(array_sum(array_column($schedule, 'total'))) }}</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     @endif
 
