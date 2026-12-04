@@ -17,12 +17,22 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { store, update } from '@/routes/productos';
-import type { Product } from '@/types/models';
+import type { CategoryOption, Product, ProductType } from '@/types/models';
 
 type ProductFormData = {
     name: string;
+    category: string;
+    type: ProductType;
+    recurring: boolean;
     description: string;
     unit_price: string;
     unit: string;
@@ -32,19 +42,24 @@ type ProductFormData = {
 
 export function ProductDialog({
     product,
+    categories,
     trigger,
     onSuccess,
 }: {
     product?: Product;
+    categories: CategoryOption[];
     trigger?: ReactNode;
     onSuccess?: () => void;
 }) {
     const [open, setOpen] = useState(false);
     const isEdit = !!product;
 
-    const { data, setData, post, put, processing, errors, reset } =
+    const { data, setData, post, put, processing, errors, reset, transform } =
         useForm<ProductFormData>({
             name: product?.name ?? '',
+            category: product?.category ?? '',
+            type: product?.type ?? 'service',
+            recurring: product?.recurring ?? false,
             description: product?.description ?? '',
             unit_price: product?.unit_price ? String(product.unit_price) : '0',
             unit: product?.unit ?? 'Unidad',
@@ -69,6 +84,8 @@ export function ProductDialog({
             },
         };
 
+        transform((form) => ({ ...form, category: form.category || null }));
+
         if (isEdit && product) {
             put(update(product.id).url, options);
         } else {
@@ -85,7 +102,7 @@ export function ProductDialog({
                     </Button>
                 )}
             </DialogTrigger>
-            <DialogContent className="max-w-md rounded-2xl p-6">
+            <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto rounded-2xl p-6">
                 <DialogHeader className="space-y-1">
                     <DialogTitle className="text-xl font-bold">
                         {isEdit
@@ -120,11 +137,67 @@ export function ProductDialog({
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
+                                <Label className="font-medium">Categoría</Label>
+                                <Select
+                                    value={data.category || 'none'}
+                                    onValueChange={(value) =>
+                                        setData(
+                                            'category',
+                                            value === 'none' ? '' : value,
+                                        )
+                                    }
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="none">
+                                            Sin categoría
+                                        </SelectItem>
+                                        {categories.map((category) => (
+                                            <SelectItem
+                                                key={category.value}
+                                                value={category.value}
+                                            >
+                                                {category.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={errors.category} />
+                            </div>
+
+                            <div className="grid gap-2">
+                                <Label className="font-medium">Tipo</Label>
+                                <Select
+                                    value={data.type}
+                                    onValueChange={(value) =>
+                                        setData('type', value as ProductType)
+                                    }
+                                >
+                                    <SelectTrigger className="w-full">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="service">
+                                            Servicio
+                                        </SelectItem>
+                                        <SelectItem value="product">
+                                            Producto físico
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <InputError message={errors.type} />
+                            </div>
+                        </div>
+
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="grid gap-2">
                                 <Label
                                     htmlFor="unit_price"
                                     className="font-medium"
                                 >
-                                    Precio Unitario (CLP){' '}
+                                    Precio neto (CLP){' '}
                                     <span className="text-rose-500">*</span>
                                 </Label>
                                 <Input
@@ -186,6 +259,22 @@ export function ProductDialog({
                         </div>
 
                         <div className="flex items-center space-x-2 pt-1">
+                            <Checkbox
+                                id="recurring"
+                                checked={data.recurring}
+                                onCheckedChange={(checked) =>
+                                    setData('recurring', !!checked)
+                                }
+                            />
+                            <Label
+                                htmlFor="recurring"
+                                className="cursor-pointer text-sm font-medium"
+                            >
+                                Cobro recurrente (mensual o anual)
+                            </Label>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
                             <Checkbox
                                 id="active"
                                 checked={data.active}

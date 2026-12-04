@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ProductCategory;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreProductRequest extends FormRequest
 {
@@ -14,7 +16,7 @@ class StoreProductRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['active' => $this->boolean('active')]);
+        $this->merge(['active' => $this->boolean('active'), 'recurring' => $this->boolean('recurring')]);
     }
 
     /**
@@ -29,6 +31,9 @@ class StoreProductRequest extends FormRequest
             'unit' => ['required', 'string', 'max:50'],
             'sku' => ['nullable', 'string', 'max:100', 'unique:products,sku'],
             'active' => ['boolean'],
+            'category' => ['nullable', Rule::enum(ProductCategory::class)],
+            'type' => ['required', Rule::in(['service', 'product'])],
+            'recurring' => ['boolean'],
         ];
     }
 }

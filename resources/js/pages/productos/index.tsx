@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Package, Pencil, RotateCcw, Trash2 } from 'lucide-react';
+import { Box, Package, Pencil, Repeat, RotateCcw, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
@@ -30,15 +30,50 @@ import { useNavigationLoading } from '@/hooks/use-navigation-loading';
 import { formatCurrency } from '@/lib/currency';
 import { destroy, index } from '@/routes/productos';
 import type { BreadcrumbItem } from '@/types';
-import type { Product } from '@/types/models';
+import type { CategoryOption, Product } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
 
 type ProductRow = Product & { quotations_count: number };
 
 type Props = {
     products: Paginated<ProductRow>;
-    filters: { search?: string; status?: 'active' | 'inactive' | null };
+    filters: {
+        search?: string;
+        status?: 'active' | 'inactive' | null;
+        category?: string | null;
+        type?: 'service' | 'product' | null;
+    };
+    categories: CategoryOption[];
 };
+
+/** Categoría, tipo y recurrencia como etiquetas pequeñas bajo el nombre. */
+function ProductTags({
+    product,
+    categories,
+}: {
+    product: ProductRow;
+    categories: CategoryOption[];
+}) {
+    const category = categories.find((c) => c.value === product.category);
+
+    return (
+        <div className="mt-1 flex flex-wrap gap-1">
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                {category?.label ?? 'Sin categoría'}
+            </span>
+            {product.type === 'product' && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-sky-50 px-1.5 py-0.5 text-[11px] text-sky-700 dark:bg-sky-950/40 dark:text-sky-300">
+                    <Box className="h-3 w-3" /> Producto
+                </span>
+            )}
+            {product.recurring && (
+                <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-1.5 py-0.5 text-[11px] text-violet-700 dark:bg-violet-950/40 dark:text-violet-300">
+                    <Repeat className="h-3 w-3" /> Recurrente
+                </span>
+            )}
+        </div>
+    );
+}
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Productos', href: index() }];
 
@@ -68,13 +103,20 @@ function usageText(count: number) {
     return count === 1 ? '1 cotización' : `${count} cotizaciones`;
 }
 
-function Actions({ product }: { product: ProductRow }) {
+function Actions({
+    product,
+    categories,
+}: {
+    product: ProductRow;
+    categories: CategoryOption[];
+}) {
     const used = product.quotations_count;
 
     return (
         <div className="flex justify-end gap-1.5">
             <ProductDialog
                 product={product}
+                categories={categories}
                 trigger={
                     <Button variant="ghost" size="icon" title="Editar producto">
                         <Pencil className="h-4 w-4" />
@@ -103,17 +145,36 @@ function Actions({ product }: { product: ProductRow }) {
     );
 }
 
-export default function ProductsIndex({ products, filters }: Props) {
+export default function ProductsIndex({
+    products,
+    filters,
+    categories,
+}: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const { isFiltering } = useNavigationLoading();
-    const hasActiveFilters = Boolean(filters.search || filters.status);
+    const hasActiveFilters = Boolean(
+        filters.search || filters.status || filters.category || filters.type,
+    );
     // La columna de código solo se muestra si algún producto lo tiene
     const showSku = products.data.some((product) => product.sku);
 
-    function applyFilters(next: Partial<{ search: string; status: string }>) {
+    function applyFilters(
+        next: Partial<{
+            search: string;
+            status: string;
+            category: string;
+            type: string;
+        }>,
+    ) {
         router.get(
             index().url,
-            { search, status: filters.status ?? '', ...next },
+            {
+                search,
+                status: filters.status ?? '',
+                category: filters.category ?? '',
+                type: filters.type ?? '',
+                ...next,
+            },
             { preserveState: true, replace: true },
         );
     }
@@ -141,7 +202,7 @@ export default function ProductsIndex({ products, filters }: Props) {
                         title="Catálogo de Productos y Servicios"
                         description="Administra los ítems predefinidos para agilizar tus cotizaciones"
                     />
-                    <ProductDialog />
+                    <ProductDialog categories={categories} />
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border/70 bg-card/60 p-3 shadow-2xs">
@@ -178,6 +239,53 @@ export default function ProductsIndex({ products, filters }: Props) {
                             <SelectItem value="all">Todos</SelectItem>
                             <SelectItem value="active">Activos</SelectItem>
                             <SelectItem value="inactive">Inactivos</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select
+                        value={filters.category ?? 'all'}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                category: value === 'all' ? '' : value,
+                            })
+                        }
+                    >
+                        <SelectTrigger className="h-9.5 w-56 bg-card">
+                            <SelectValue placeholder="Todas las categorías" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Todas las categorías
+                            </SelectItem>
+                            {categories.map((category) => (
+                                <SelectItem
+                                    key={category.value}
+                                    value={category.value}
+                                >
+                                    {category.label}
+                                </SelectItem>
+                            ))}
+                            <SelectItem value="none">Sin categoría</SelectItem>
+                        </SelectContent>
+                    </Select>
+
+                    <Select
+                        value={filters.type ?? 'all'}
+                        onValueChange={(value) =>
+                            applyFilters({ type: value === 'all' ? '' : value })
+                        }
+                    >
+                        <SelectTrigger className="h-9.5 w-52 bg-card">
+                            <SelectValue placeholder="Servicios y productos" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">
+                                Servicios y productos
+                            </SelectItem>
+                            <SelectItem value="service">Servicios</SelectItem>
+                            <SelectItem value="product">
+                                Productos físicos
+                            </SelectItem>
                         </SelectContent>
                     </Select>
 
@@ -264,6 +372,10 @@ export default function ProductsIndex({ products, filters }: Props) {
                                                 <p className="font-semibold text-slate-900 dark:text-slate-100">
                                                     {product.name}
                                                 </p>
+                                                <ProductTags
+                                                    product={product}
+                                                    categories={categories}
+                                                />
                                                 {product.description && (
                                                     <p
                                                         className="mt-0.5 line-clamp-1 text-xs text-slate-500"
@@ -301,7 +413,10 @@ export default function ProductsIndex({ products, filters }: Props) {
                                                 />
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <Actions product={product} />
+                                                <Actions
+                                                    product={product}
+                                                    categories={categories}
+                                                />
                                             </TableCell>
                                         </TableRow>
                                     ))}
@@ -326,6 +441,10 @@ export default function ProductsIndex({ products, filters }: Props) {
                                             <p className="font-semibold text-slate-900 dark:text-slate-100">
                                                 {product.name}
                                             </p>
+                                            <ProductTags
+                                                product={product}
+                                                categories={categories}
+                                            />
                                             {product.description && (
                                                 <p className="mt-0.5 line-clamp-2 text-xs text-slate-500">
                                                     {product.description}
@@ -356,7 +475,10 @@ export default function ProductsIndex({ products, filters }: Props) {
                                                     .join(' · ')}
                                             </p>
                                         </div>
-                                        <Actions product={product} />
+                                        <Actions
+                                            product={product}
+                                            categories={categories}
+                                        />
                                     </div>
                                 </div>
                             ))}

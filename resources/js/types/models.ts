@@ -22,9 +22,16 @@ export type Client = {
 
 export type ClientOption = Pick<Client, 'id' | 'name'>;
 
+export type ProductType = 'service' | 'product';
+
+export type CategoryOption = { value: string; label: string };
+
 export type Product = {
     id: number;
     name: string;
+    category: string | null;
+    type: ProductType;
+    recurring: boolean;
     description: string | null;
     unit_price: string;
     unit: string;
