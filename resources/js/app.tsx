@@ -6,7 +6,8 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// El build de producción se hace en GitHub sin .env: el nombre por defecto es el del sistema
+const appName = import.meta.env.VITE_APP_NAME || 'Sistema de Cotizaciones';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
