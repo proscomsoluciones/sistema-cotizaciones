@@ -1,13 +1,29 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Calendar, CheckCircle2, Clock, DollarSign, Pencil, Receipt, RotateCcw, Trash2 } from 'lucide-react';
+import {
+    Calendar,
+    CheckCircle2,
+    Clock,
+    DollarSign,
+    Pencil,
+    Receipt,
+    RotateCcw,
+    Trash2,
+} from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
-import { destroy as destroyPayment, markPending } from '@/actions/App/Http/Controllers/ContractPaymentController';
+import {
+    destroy as destroyPayment,
+    markPending,
+} from '@/actions/App/Http/Controllers/ContractPaymentController';
 import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import { GlobalPaymentDialog } from '@/components/global-payment-dialog';
 import Heading from '@/components/heading';
 import Pagination from '@/components/pagination';
-import { InvoiceButton, MarkPaidDialog, PaymentFormDialog } from '@/components/payment-plan-dialogs';
+import {
+    InvoiceButton,
+    MarkPaidDialog,
+    PaymentFormDialog,
+} from '@/components/payment-plan-dialogs';
 import { PaymentStatusBadge } from '@/components/payment-status-badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -83,10 +99,22 @@ const PAYMENT_METHOD_LABELS: Record<string, string> = {
     otro: 'Otro',
 };
 
-export default function PagosIndex({ payments, stats, filters, contracts, paymentMethods }: Props) {
+export default function PagosIndex({
+    payments,
+    stats,
+    filters,
+    contracts,
+    paymentMethods,
+}: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
 
-    function applyFilters(next: Partial<{ search: string; status: string; payment_method: string }>) {
+    function applyFilters(
+        next: Partial<{
+            search: string;
+            status: string;
+            payment_method: string;
+        }>,
+    ) {
         router.get(
             pagosIndex().url,
             {
@@ -95,7 +123,7 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                 payment_method: filters.payment_method,
                 ...next,
             },
-            { preserveState: true, replace: true }
+            { preserveState: true, replace: true },
         );
     }
 
@@ -120,7 +148,9 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card className="relative overflow-hidden border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Recibido</span>
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                Total Recibido
+                            </span>
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-xs">
                                 <CheckCircle2 className="h-5 w-5" />
                             </div>
@@ -134,7 +164,9 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                     <Card className="relative overflow-hidden border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Cobrado Este Mes</span>
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                Cobrado Este Mes
+                            </span>
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xs">
                                 <Calendar className="h-5 w-5" />
                             </div>
@@ -148,7 +180,9 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                     <Card className="relative overflow-hidden border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Pendiente por Cobrar</span>
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                Saldo Pendiente por Cobrar
+                            </span>
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-white shadow-xs">
                                 <Clock className="h-5 w-5" />
                             </div>
@@ -162,7 +196,9 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                     <Card className="relative overflow-hidden border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800/80 dark:bg-slate-900">
                         <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Pagos Vencidos</span>
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                Pagos Vencidos
+                            </span>
                             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-rose-500 to-rose-600 text-white shadow-xs">
                                 <Receipt className="h-5 w-5" />
                             </div>
@@ -176,7 +212,10 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <form onSubmit={submitSearch} className="flex max-w-sm gap-2">
+                    <form
+                        onSubmit={submitSearch}
+                        className="flex max-w-sm gap-2"
+                    >
                         <Input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -190,13 +229,19 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                     <Select
                         value={filters.status ?? 'all'}
-                        onValueChange={(value) => applyFilters({ status: value === 'all' ? '' : value })}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                status: value === 'all' ? '' : value,
+                            })
+                        }
                     >
                         <SelectTrigger className="w-48 bg-card">
                             <SelectValue placeholder="Todos los estados" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Todos los estados</SelectItem>
+                            <SelectItem value="all">
+                                Todos los estados
+                            </SelectItem>
                             <SelectItem value="paid">Pagados</SelectItem>
                             <SelectItem value="pending">Pendientes</SelectItem>
                             <SelectItem value="overdue">Vencidos</SelectItem>
@@ -205,13 +250,19 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                     <Select
                         value={filters.payment_method ?? 'all'}
-                        onValueChange={(value) => applyFilters({ payment_method: value === 'all' ? '' : value })}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                payment_method: value === 'all' ? '' : value,
+                            })
+                        }
                     >
                         <SelectTrigger className="w-48 bg-card">
                             <SelectValue placeholder="Todos los métodos" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Todos los métodos</SelectItem>
+                            <SelectItem value="all">
+                                Todos los métodos
+                            </SelectItem>
                             {paymentMethods.map((m) => (
                                 <SelectItem key={m.value} value={m.value}>
                                     {m.label}
@@ -225,50 +276,91 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Cliente</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Origen</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Concepto</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Vencimiento / Pago</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Método</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Monto</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Acciones</TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Cliente
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Origen
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Concepto
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Vencimiento / Pago
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Método
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Estado
+                                </TableHead>
+                                <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Monto
+                                </TableHead>
+                                <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Acciones
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {payments.data.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={8} className="py-12 text-center text-slate-500">
-                                        No hay pagos registrados que coincidan con la búsqueda.
+                                    <TableCell
+                                        colSpan={8}
+                                        className="py-12 text-center text-slate-500"
+                                    >
+                                        No hay pagos registrados que coincidan
+                                        con la búsqueda.
                                     </TableCell>
                                 </TableRow>
                             )}
                             {payments.data.map((payment) => {
                                 const amountDisplay =
-                                    payment.status === 'paid' ? (payment.paid_amount ?? payment.amount) : payment.amount;
+                                    payment.status === 'paid'
+                                        ? (payment.paid_amount ??
+                                          payment.amount)
+                                        : payment.amount;
 
                                 return (
-                                    <TableRow key={payment.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
+                                    <TableRow
+                                        key={payment.id}
+                                        className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50"
+                                    >
                                         <TableCell className="min-w-36 font-semibold whitespace-normal text-slate-900 dark:text-slate-100">
-                                            {payment.contract?.client?.name ?? 'Sin cliente'}
+                                            {payment.contract?.client?.name ??
+                                                'Sin cliente'}
                                         </TableCell>
 
                                         <TableCell className="text-xs">
                                             <div className="space-y-0.5">
-                                                {payment.contract?.contract_number && (
+                                                {payment.contract
+                                                    ?.contract_number && (
                                                     <Link
-                                                        href={showContract(payment.contract.id)}
-                                                        className="font-medium text-slate-700 hover:underline dark:text-slate-300 block"
+                                                        href={showContract(
+                                                            payment.contract.id,
+                                                        )}
+                                                        className="block font-medium text-slate-700 hover:underline dark:text-slate-300"
                                                     >
-                                                        {payment.contract.contract_number}
+                                                        {
+                                                            payment.contract
+                                                                .contract_number
+                                                        }
                                                     </Link>
                                                 )}
-                                                {payment.contract?.quotation?.folio && (
+                                                {payment.contract?.quotation
+                                                    ?.folio && (
                                                     <Link
-                                                        href={showQuotation(payment.contract.quotation.id)}
-                                                        className="text-slate-400 hover:underline text-[11px] block"
+                                                        href={showQuotation(
+                                                            payment.contract
+                                                                .quotation.id,
+                                                        )}
+                                                        className="block text-[11px] text-slate-400 hover:underline"
                                                     >
-                                                        Cotiz. {payment.contract.quotation.folio}
+                                                        Cotiz.{' '}
+                                                        {
+                                                            payment.contract
+                                                                .quotation.folio
+                                                        }
                                                     </Link>
                                                 )}
                                             </div>
@@ -277,26 +369,43 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                                         <TableCell className="min-w-40 font-medium whitespace-normal text-slate-700 dark:text-slate-300">
                                             {payment.label}
                                             {payment.notes && (
-                                                <p className="text-[11px] text-slate-400 truncate max-w-xs">{payment.notes}</p>
+                                                <p className="max-w-xs truncate text-[11px] text-slate-400">
+                                                    {payment.notes}
+                                                </p>
                                             )}
                                         </TableCell>
 
                                         <TableCell className="min-w-24 text-xs font-medium whitespace-normal text-slate-500">
                                             {payment.status === 'paid' ? (
-                                                <span>Pagado el {formatDate(payment.paid_at)}</span>
+                                                <span>
+                                                    Pagado el{' '}
+                                                    {formatDate(
+                                                        payment.paid_at,
+                                                    )}
+                                                </span>
                                             ) : (
-                                                <span>Vence el {formatDate(payment.due_date)}</span>
+                                                <span>
+                                                    Vence el{' '}
+                                                    {formatDate(
+                                                        payment.due_date,
+                                                    )}
+                                                </span>
                                             )}
                                         </TableCell>
 
                                         <TableCell className="text-xs text-slate-600 dark:text-slate-400">
                                             {payment.payment_method
-                                                ? PAYMENT_METHOD_LABELS[payment.payment_method] ?? payment.payment_method
+                                                ? (PAYMENT_METHOD_LABELS[
+                                                      payment.payment_method
+                                                  ] ?? payment.payment_method)
                                                 : '-'}
                                         </TableCell>
 
                                         <TableCell>
-                                            <PaymentStatusBadge status={payment.status} overdue={payment.is_overdue} />
+                                            <PaymentStatusBadge
+                                                status={payment.status}
+                                                overdue={payment.is_overdue}
+                                            />
                                         </TableCell>
 
                                         <TableCell className="text-right font-semibold text-slate-900 dark:text-slate-100">
@@ -305,7 +414,9 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
 
                                         <TableCell className="text-right">
                                             <div className="flex justify-end gap-1.5">
-                                                <PaymentActions payment={payment} />
+                                                <PaymentActions
+                                                    payment={payment}
+                                                />
                                             </div>
                                         </TableCell>
                                     </TableRow>
@@ -319,12 +430,15 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                 <div className="grid gap-3 md:grid-cols-2 xl:hidden">
                     {payments.data.length === 0 && (
                         <div className="rounded-2xl border border-slate-200/80 bg-card p-8 text-center text-sm text-slate-500 md:col-span-2 dark:border-slate-800/80">
-                            No hay pagos registrados que coincidan con la búsqueda.
+                            No hay pagos registrados que coincidan con la
+                            búsqueda.
                         </div>
                     )}
                     {payments.data.map((payment) => {
                         const amountDisplay =
-                            payment.status === 'paid' ? (payment.paid_amount ?? payment.amount) : payment.amount;
+                            payment.status === 'paid'
+                                ? (payment.paid_amount ?? payment.amount)
+                                : payment.amount;
 
                         return (
                             <div
@@ -334,10 +448,17 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <p className="font-semibold text-slate-900 dark:text-slate-100">
-                                            {payment.contract?.client?.name ?? 'Sin cliente'}
+                                            {payment.contract?.client?.name ??
+                                                'Sin cliente'}
                                         </p>
-                                        <p className="text-sm text-slate-600 dark:text-slate-300">{payment.label}</p>
-                                        {payment.notes && <p className="truncate text-[11px] text-slate-400">{payment.notes}</p>}
+                                        <p className="text-sm text-slate-600 dark:text-slate-300">
+                                            {payment.label}
+                                        </p>
+                                        {payment.notes && (
+                                            <p className="truncate text-[11px] text-slate-400">
+                                                {payment.notes}
+                                            </p>
+                                        )}
                                     </div>
                                     <p className="shrink-0 font-semibold text-slate-900 dark:text-slate-100">
                                         {formatCurrency(amountDisplay)}
@@ -345,33 +466,53 @@ export default function PagosIndex({ payments, stats, filters, contracts, paymen
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-500">
-                                    <PaymentStatusBadge status={payment.status} overdue={payment.is_overdue} />
+                                    <PaymentStatusBadge
+                                        status={payment.status}
+                                        overdue={payment.is_overdue}
+                                    />
                                     <span>
                                         {payment.status === 'paid'
                                             ? `Pagado el ${formatDate(payment.paid_at)}`
                                             : `Vence el ${formatDate(payment.due_date)}`}
                                     </span>
                                     {payment.payment_method && (
-                                        <span>{PAYMENT_METHOD_LABELS[payment.payment_method] ?? payment.payment_method}</span>
+                                        <span>
+                                            {PAYMENT_METHOD_LABELS[
+                                                payment.payment_method
+                                            ] ?? payment.payment_method}
+                                        </span>
                                     )}
                                 </div>
 
-                                {(payment.contract?.contract_number || payment.contract?.quotation?.folio) && (
+                                {(payment.contract?.contract_number ||
+                                    payment.contract?.quotation?.folio) && (
                                     <div className="flex flex-wrap gap-x-3 text-xs">
                                         {payment.contract?.contract_number && (
                                             <Link
-                                                href={showContract(payment.contract.id)}
+                                                href={showContract(
+                                                    payment.contract.id,
+                                                )}
                                                 className="font-medium text-slate-700 hover:underline dark:text-slate-300"
                                             >
-                                                {payment.contract.contract_number}
+                                                {
+                                                    payment.contract
+                                                        .contract_number
+                                                }
                                             </Link>
                                         )}
                                         {payment.contract?.quotation?.folio && (
                                             <Link
-                                                href={showQuotation(payment.contract.quotation.id)}
+                                                href={showQuotation(
+                                                    payment.contract.quotation
+                                                        .id,
+                                                )}
                                                 className="text-slate-400 hover:underline"
                                             >
-                                                Cotiz. {payment.contract.quotation.folio}
+                                                Cotiz.{' '}
+                                                {
+                                                    payment.contract.quotation
+                                                        .folio
+                                                }
                                             </Link>
                                         )}
                                     </div>
@@ -411,7 +552,13 @@ function StatusActions({ payment }: { payment: PaymentExtended }) {
                 size="sm"
                 className="h-8 gap-1 text-xs text-slate-500"
                 title="Marcar como pendiente"
-                onClick={() => router.post(markPending([payment.contract_id, payment.id]).url, {}, { preserveScroll: true })}
+                onClick={() =>
+                    router.post(
+                        markPending([payment.contract_id, payment.id]).url,
+                        {},
+                        { preserveScroll: true },
+                    )
+                }
             >
                 <RotateCcw className="h-3.5 w-3.5" /> Deshacer pago
             </Button>
@@ -424,8 +571,13 @@ function StatusActions({ payment }: { payment: PaymentExtended }) {
                 contractId={payment.contract_id}
                 payment={payment}
                 trigger={
-                    <Button variant="outline" size="sm" className="h-8 gap-1 text-xs">
-                        <DollarSign className="h-3.5 w-3.5 text-emerald-600" /> Marcar pagado
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1 text-xs"
+                    >
+                        <DollarSign className="h-3.5 w-3.5 text-emerald-600" />{' '}
+                        Marcar pagado
                     </Button>
                 }
             />
@@ -433,14 +585,24 @@ function StatusActions({ payment }: { payment: PaymentExtended }) {
                 contractId={payment.contract_id}
                 payment={payment}
                 trigger={
-                    <Button variant="ghost" size="icon" className="h-8 w-8" title="Editar pago">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        title="Editar pago"
+                    >
                         <Pencil className="h-3.5 w-3.5" />
                     </Button>
                 }
             />
             <ConfirmDeleteDialog
                 trigger={
-                    <Button variant="ghost" size="icon" className="h-8 w-8 text-rose-500 hover:text-rose-600" title="Eliminar pago">
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-rose-500 hover:text-rose-600"
+                        title="Eliminar pago"
+                    >
                         <Trash2 className="h-3.5 w-3.5" />
                     </Button>
                 }

@@ -4,17 +4,48 @@ namespace App\Models;
 
 use App\Enums\QuotationStatus;
 use App\Services\PaymentPlanBuilder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Str;
 
+/**
+ * @property int $id
+ * @property string $folio
+ * @property int $client_id
+ * @property string|null $title
+ * @property string|null $introduction
+ * @property string|null $technology
+ * @property string|null $delivery_time
+ * @property QuotationStatus $status
+ * @property CarbonImmutable $issue_date
+ * @property CarbonImmutable|null $valid_until
+ * @property string|float $subtotal
+ * @property string $tax_rate
+ * @property string $pricing_mode
+ * @property bool $prices_include_tax
+ * @property string|null $global_price
+ * @property string|null $payment_template
+ * @property int|null $installments_count
+ * @property array<int, mixed>|null $scope
+ * @property array<int, mixed>|null $conditions
+ * @property string|float $tax_amount
+ * @property string|float $total
+ * @property string|null $approval_token
+ * @property CarbonImmutable|null $sent_at
+ * @property CarbonImmutable|null $approved_at
+ * @property CarbonImmutable|null $rejected_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read Client $client
+ * @property-read Collection<int, QuotationItem> $items
+ * @property-read Contract|null $contract
+ */
 class Quotation extends Model
 {
-    use HasFactory;
-
     public const PRICING_PER_ITEM = 'per_item';
 
     public const PRICING_GLOBAL = 'global';
@@ -82,6 +113,9 @@ class Quotation extends Model
         return 'COT-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * @return BelongsTo<Client, $this>
+     */
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
@@ -95,6 +129,9 @@ class Quotation extends Model
         return $this->hasMany(QuotationItem::class);
     }
 
+    /**
+     * @return HasOne<Contract, $this>
+     */
     public function contract(): HasOne
     {
         return $this->hasOne(Contract::class);
@@ -193,7 +230,7 @@ class Quotation extends Model
     {
         return $this->introduction ?: sprintf(
             'Estimado equipo de %s, presentamos el detalle técnico y económico de nuestra propuesta%s.',
-            $this->client?->name,
+            $this->client->name,
             $this->title ? ' para '.$this->title : '',
         );
     }

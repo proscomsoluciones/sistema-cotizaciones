@@ -198,8 +198,8 @@ class QuotationController extends Controller
                 'folio', 'status', 'approval_token', 'sent_at', 'approved_at', 'rejected_at', 'issue_date', 'valid_until',
             ]);
             $copy->status = QuotationStatus::Draft;
-            $copy->issue_date = now()->toDateString();
-            $copy->valid_until = $quotation->valid_until ? now()->addDays($quotation->validityDays())->toDateString() : null;
+            $copy->issue_date = now()->startOfDay();
+            $copy->valid_until = $quotation->valid_until ? now()->startOfDay()->addDays($quotation->validityDays()) : null;
             $copy->save();
 
             foreach ($quotation->items as $item) {
@@ -273,6 +273,9 @@ class QuotationController extends Controller
         }
     }
 
+    /**
+     * @return list<array{value: string, label: string}>
+     */
     private function statusOptions(): array
     {
         return array_map(

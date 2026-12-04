@@ -34,7 +34,10 @@ export type Product = {
     updated_at: string;
 };
 
-export type ProductOption = Pick<Product, 'id' | 'name' | 'unit_price' | 'unit'>;
+export type ProductOption = Pick<
+    Product,
+    'id' | 'name' | 'unit_price' | 'unit'
+>;
 
 export type QuotationItem = {
     id: number;
@@ -58,7 +61,8 @@ export type QuotationSection = {
 
 export type PricingMode = 'per_item' | 'global';
 
-export type PaymentMethod = 'transferencia' | 'efectivo' | 'tarjeta' | 'cheque' | 'otro';
+export type PaymentMethod =
+    'transferencia' | 'efectivo' | 'tarjeta' | 'cheque' | 'otro';
 
 export type ContractPayment = {
     id: number;

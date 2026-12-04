@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { CopyPlus, Download, Eye, Plus, Send } from 'lucide-react';
-import type { FormEvent} from 'react';
+import type { FormEvent } from 'react';
 import { useState } from 'react';
 import Heading from '@/components/heading';
 import Pagination from '@/components/pagination';
@@ -25,7 +25,14 @@ import {
 } from '@/components/ui/table';
 import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
-import { create, duplicate, index, pdf, send, show } from '@/routes/cotizaciones';
+import {
+    create,
+    duplicate,
+    index,
+    pdf,
+    send,
+    show,
+} from '@/routes/cotizaciones';
 import type { BreadcrumbItem } from '@/types';
 import type { Quotation } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
@@ -36,9 +43,15 @@ type Props = {
     statuses: { value: string; label: string }[];
 };
 
-const breadcrumbs: BreadcrumbItem[] = [{ title: 'Cotizaciones', href: index() }];
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Cotizaciones', href: index() },
+];
 
-export default function QuotationsIndex({ quotations, filters, statuses }: Props) {
+export default function QuotationsIndex({
+    quotations,
+    filters,
+    statuses,
+}: Props) {
     const [search, setSearch] = useState(filters.search ?? '');
     const [sendingId, setSendingId] = useState<number | null>(null);
     const [duplicatingId, setDuplicatingId] = useState<number | null>(null);
@@ -47,7 +60,7 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
         router.get(
             index().url,
             { search, status: filters.status, ...next },
-            { preserveState: true, replace: true }
+            { preserveState: true, replace: true },
         );
     }
 
@@ -58,19 +71,28 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
 
     function duplicateQuotation(id: number) {
         setDuplicatingId(id);
-        router.post(duplicate(id).url, {}, { onFinish: () => setDuplicatingId(null) });
+        router.post(
+            duplicate(id).url,
+            {},
+            { onFinish: () => setDuplicatingId(null) },
+        );
     }
 
     function sendQuotation(id: number) {
         setSendingId(id);
-        router.post(send(id).url, {}, { preserveScroll: true, onFinish: () => setSendingId(null) });
+        router.post(
+            send(id).url,
+            {},
+            { preserveScroll: true, onFinish: () => setSendingId(null) },
+        );
     }
 
     /** Botones de cada cotización: se usan en la tabla (escritorio) y en la tarjeta (celular). */
     function renderActions(quotation: Quotation) {
         return (
             <>
-                {(quotation.status === 'draft' || quotation.status === 'sent') && (
+                {(quotation.status === 'draft' ||
+                    quotation.status === 'sent') && (
                     <Button
                         variant="outline"
                         size="sm"
@@ -78,17 +100,35 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                         disabled={sendingId === quotation.id}
                         onClick={() => sendQuotation(quotation.id)}
                     >
-                        {sendingId === quotation.id ? <Spinner className="h-3.5 w-3.5" /> : <Send className="h-3.5 w-3.5" />}
+                        {sendingId === quotation.id ? (
+                            <Spinner className="h-3.5 w-3.5" />
+                        ) : (
+                            <Send className="h-3.5 w-3.5" />
+                        )}
                         {quotation.status === 'sent' ? 'Reenviar' : 'Enviar'}
                     </Button>
                 )}
-                <Button variant="secondary" size="sm" asChild className="gap-1.5 font-medium shadow-2xs">
+                <Button
+                    variant="secondary"
+                    size="sm"
+                    asChild
+                    className="gap-1.5 font-medium shadow-2xs"
+                >
                     <Link href={show(quotation.id)}>
                         <Eye className="h-3.5 w-3.5" /> Ver Detalle
                     </Link>
                 </Button>
-                <Button variant="outline" size="sm" asChild className="gap-1.5 shadow-2xs">
-                    <a href={pdf(quotation.id).url} target="_blank" rel="noopener noreferrer">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    asChild
+                    className="gap-1.5 shadow-2xs"
+                >
+                    <a
+                        href={pdf(quotation.id).url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
                         <Download className="h-3.5 w-3.5" /> PDF
                     </a>
                 </Button>
@@ -100,7 +140,11 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                     disabled={duplicatingId === quotation.id}
                     onClick={() => duplicateQuotation(quotation.id)}
                 >
-                    {duplicatingId === quotation.id ? <Spinner className="h-3.5 w-3.5" /> : <CopyPlus className="h-3.5 w-3.5" />}
+                    {duplicatingId === quotation.id ? (
+                        <Spinner className="h-3.5 w-3.5" />
+                    ) : (
+                        <CopyPlus className="h-3.5 w-3.5" />
+                    )}
                 </Button>
             </>
         );
@@ -112,7 +156,10 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
 
             <div className="space-y-6 p-4 md:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
-                    <Heading title="Cotizaciones" description="Crea, administra y da seguimiento a tus propuestas comerciales" />
+                    <Heading
+                        title="Cotizaciones"
+                        description="Crea, administra y da seguimiento a tus propuestas comerciales"
+                    />
                     <Button asChild className="gap-2 shadow-xs">
                         <Link href={create()}>
                             <Plus className="h-4 w-4" /> Nueva cotización
@@ -121,7 +168,10 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <form onSubmit={submitSearch} className="flex max-w-sm gap-2">
+                    <form
+                        onSubmit={submitSearch}
+                        className="flex max-w-sm gap-2"
+                    >
                         <Input
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -135,15 +185,24 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
 
                     <Select
                         value={filters.status ?? 'all'}
-                        onValueChange={(value) => applyFilters({ status: value === 'all' ? '' : value })}
+                        onValueChange={(value) =>
+                            applyFilters({
+                                status: value === 'all' ? '' : value,
+                            })
+                        }
                     >
                         <SelectTrigger className="w-48 bg-card">
                             <SelectValue placeholder="Todos los estados" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Todos los estados</SelectItem>
+                            <SelectItem value="all">
+                                Todos los estados
+                            </SelectItem>
                             {statuses.map((status) => (
-                                <SelectItem key={status.value} value={status.value}>
+                                <SelectItem
+                                    key={status.value}
+                                    value={status.value}
+                                >
                                     {status.label}
                                 </SelectItem>
                             ))}
@@ -155,26 +214,49 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                     <Table>
                         <TableHeader>
                             <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Folio</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Cotización / Cliente</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Fecha</TableHead>
-                                <TableHead className="py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">Estado</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Neto</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">IVA</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Total</TableHead>
-                                <TableHead className="py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Acciones</TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Folio
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Cotización / Cliente
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Fecha
+                                </TableHead>
+                                <TableHead className="py-3.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Estado
+                                </TableHead>
+                                <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Neto
+                                </TableHead>
+                                <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    IVA
+                                </TableHead>
+                                <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Total
+                                </TableHead>
+                                <TableHead className="py-3.5 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                    Acciones
+                                </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {quotations.data.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={8} className="py-12 text-center text-slate-500">
-                                        No hay cotizaciones que coincidan con la búsqueda.
+                                    <TableCell
+                                        colSpan={8}
+                                        className="py-12 text-center text-slate-500"
+                                    >
+                                        No hay cotizaciones que coincidan con la
+                                        búsqueda.
                                     </TableCell>
                                 </TableRow>
                             )}
                             {quotations.data.map((quotation) => (
-                                <TableRow key={quotation.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
+                                <TableRow
+                                    key={quotation.id}
+                                    className="transition-colors hover:bg-slate-50/70 dark:hover:bg-slate-900/50"
+                                >
                                     <TableCell className="font-bold text-slate-900 dark:text-slate-100">
                                         {quotation.folio}
                                     </TableCell>
@@ -182,30 +264,43 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                                         {/* El título identifica la cotización; el cliente va debajo (las antiguas no tienen título) */}
                                         {quotation.title ? (
                                             <>
-                                                <Link href={show(quotation.id)} className="font-semibold text-slate-900 hover:underline dark:text-slate-100">
+                                                <Link
+                                                    href={show(quotation.id)}
+                                                    className="font-semibold text-slate-900 hover:underline dark:text-slate-100"
+                                                >
                                                     {quotation.title}
                                                 </Link>
-                                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{quotation.client.name}</p>
+                                                <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                                    {quotation.client.name}
+                                                </p>
                                             </>
                                         ) : (
-                                            <span className="font-medium text-slate-700 dark:text-slate-300">{quotation.client.name}</span>
+                                            <span className="font-medium text-slate-700 dark:text-slate-300">
+                                                {quotation.client.name}
+                                            </span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-xs text-slate-500 font-medium">{formatDate(quotation.issue_date)}</TableCell>
+                                    <TableCell className="text-xs font-medium text-slate-500">
+                                        {formatDate(quotation.issue_date)}
+                                    </TableCell>
                                     <TableCell>
-                                        <QuotationStatusBadge status={quotation.status} />
+                                        <QuotationStatusBadge
+                                            status={quotation.status}
+                                        />
                                     </TableCell>
                                     <TableCell className="text-right font-medium text-emerald-600 dark:text-emerald-400">
                                         {formatCurrency(quotation.subtotal)}
                                     </TableCell>
-                                    <TableCell className="text-right text-xs text-slate-500 font-medium">
+                                    <TableCell className="text-right text-xs font-medium text-slate-500">
                                         {formatCurrency(quotation.tax_amount)}
                                     </TableCell>
                                     <TableCell className="text-right font-semibold text-slate-900 dark:text-slate-100">
                                         {formatCurrency(quotation.total)}
                                     </TableCell>
                                     <TableCell className="text-right">
-                                        <div className="flex justify-end gap-2">{renderActions(quotation)}</div>
+                                        <div className="flex justify-end gap-2">
+                                            {renderActions(quotation)}
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -227,21 +322,37 @@ export default function QuotationsIndex({ quotations, filters, statuses }: Props
                         >
                             <div className="flex items-start justify-between gap-3">
                                 <div className="min-w-0">
-                                    <Link href={show(quotation.id)} className="font-bold text-slate-900 hover:underline dark:text-slate-100">
+                                    <Link
+                                        href={show(quotation.id)}
+                                        className="font-bold text-slate-900 hover:underline dark:text-slate-100"
+                                    >
                                         {quotation.folio}
                                     </Link>
-                                    {quotation.title && <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{quotation.title}</p>}
-                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{quotation.client.name}</p>
+                                    {quotation.title && (
+                                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                            {quotation.title}
+                                        </p>
+                                    )}
+                                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                                        {quotation.client.name}
+                                    </p>
                                 </div>
-                                <QuotationStatusBadge status={quotation.status} />
+                                <QuotationStatusBadge
+                                    status={quotation.status}
+                                />
                             </div>
 
                             <div className="flex items-end justify-between gap-3 text-xs text-slate-500">
                                 <span>{formatDate(quotation.issue_date)}</span>
                                 <div className="text-right">
-                                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">{formatCurrency(quotation.total)}</p>
+                                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                                        {formatCurrency(quotation.total)}
+                                    </p>
                                     <p>
-                                        Neto {formatCurrency(quotation.subtotal)} · IVA {formatCurrency(quotation.tax_amount)}
+                                        Neto{' '}
+                                        {formatCurrency(quotation.subtotal)} ·
+                                        IVA{' '}
+                                        {formatCurrency(quotation.tax_amount)}
                                     </p>
                                 </div>
                             </div>

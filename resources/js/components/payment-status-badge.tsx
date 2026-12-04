@@ -2,7 +2,13 @@ import { Badge } from '@/components/ui/badge';
 
 export type PaymentStatusValue = 'pending' | 'paid';
 
-export function PaymentStatusBadge({ status, overdue }: { status: PaymentStatusValue; overdue?: boolean }) {
+export function PaymentStatusBadge({
+    status,
+    overdue,
+}: {
+    status: PaymentStatusValue;
+    overdue?: boolean;
+}) {
     if (status === 'paid') {
         return (
             <Badge
@@ -21,7 +27,7 @@ export function PaymentStatusBadge({ status, overdue }: { status: PaymentStatusV
                 variant="outline"
                 className="inline-flex items-center gap-1.5 rounded-full border-rose-200 bg-rose-50/90 px-2.5 py-0.5 text-xs font-medium text-rose-700 shadow-2xs dark:border-rose-800/70 dark:bg-rose-950/80 dark:text-rose-300"
             >
-                <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-500" />
                 Vencido
             </Badge>
         );

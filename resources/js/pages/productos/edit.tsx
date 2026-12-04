@@ -28,19 +28,32 @@ export default function ProductEdit({ product }: { product: Product }) {
                         <>
                             <div className="grid gap-2">
                                 <Label htmlFor="name">Nombre</Label>
-                                <Input id="name" name="name" defaultValue={product.name} required autoFocus />
+                                <Input
+                                    id="name"
+                                    name="name"
+                                    defaultValue={product.name}
+                                    required
+                                    autoFocus
+                                />
                                 <InputError message={errors.name} />
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="description">Descripción</Label>
-                                <Textarea id="description" name="description" rows={3} defaultValue={product.description ?? ''} />
+                                <Textarea
+                                    id="description"
+                                    name="description"
+                                    rows={3}
+                                    defaultValue={product.description ?? ''}
+                                />
                                 <InputError message={errors.description} />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="unit_price">Precio unitario</Label>
+                                    <Label htmlFor="unit_price">
+                                        Precio unitario
+                                    </Label>
                                     <Input
                                         id="unit_price"
                                         name="unit_price"
@@ -54,19 +67,33 @@ export default function ProductEdit({ product }: { product: Product }) {
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="unit">Unidad</Label>
-                                    <Input id="unit" name="unit" defaultValue={product.unit} required />
+                                    <Input
+                                        id="unit"
+                                        name="unit"
+                                        defaultValue={product.unit}
+                                        required
+                                    />
                                     <InputError message={errors.unit} />
                                 </div>
                             </div>
 
                             <div className="grid gap-2">
                                 <Label htmlFor="sku">SKU (opcional)</Label>
-                                <Input id="sku" name="sku" defaultValue={product.sku ?? ''} />
+                                <Input
+                                    id="sku"
+                                    name="sku"
+                                    defaultValue={product.sku ?? ''}
+                                />
                                 <InputError message={errors.sku} />
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <Checkbox id="active" name="active" value="1" defaultChecked={product.active} />
+                                <Checkbox
+                                    id="active"
+                                    name="active"
+                                    value="1"
+                                    defaultChecked={product.active}
+                                />
                                 <Label htmlFor="active">Producto activo</Label>
                             </div>
 

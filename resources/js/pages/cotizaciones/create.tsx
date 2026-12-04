@@ -4,7 +4,11 @@ import QuotationForm, { emptyStage } from '@/components/quotation-form';
 import { toSectionDrafts } from '@/components/section-list-editor';
 import { index, store } from '@/routes/cotizaciones';
 import type { BreadcrumbItem } from '@/types';
-import type { ClientOption, ProductOption, QuotationSection } from '@/types/models';
+import type {
+    ClientOption,
+    ProductOption,
+    QuotationSection,
+} from '@/types/models';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Cotizaciones', href: index() },
@@ -27,7 +31,10 @@ export default function QuotationCreate({
             <Head title="Nueva cotización" />
 
             <div className="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6 lg:p-8">
-                <Heading title="Nueva Cotización" description="Arma una propuesta comercial detallada: alcance, etapas, inversión y condiciones" />
+                <Heading
+                    title="Nueva Cotización"
+                    description="Arma una propuesta comercial detallada: alcance, etapas, inversión y condiciones"
+                />
 
                 <QuotationForm
                     clients={clients}

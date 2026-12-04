@@ -39,7 +39,8 @@ export default function Dashboard({
                         Panel de Control
                     </h1>
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                        Resumen general de cotizaciones, contratos y estado de gestión de Proscom.
+                        Resumen general de cotizaciones, contratos y estado de
+                        gestión de Proscom.
                     </p>
                 </div>
 
@@ -81,7 +82,9 @@ export default function Dashboard({
                                 <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
                                     Cotizaciones Recientes
                                 </CardTitle>
-                                <p className="text-xs text-slate-500">Últimas propuestas emitidas en la plataforma</p>
+                                <p className="text-xs text-slate-500">
+                                    Últimas propuestas emitidas en la plataforma
+                                </p>
                             </div>
                         </div>
                     </CardHeader>
@@ -89,32 +92,58 @@ export default function Dashboard({
                         <Table>
                             <TableHeader>
                                 <TableRow className="border-b border-slate-100 bg-slate-50/80 dark:border-slate-800/60 dark:bg-slate-900/60">
-                                    <TableHead className="py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Folio</TableHead>
-                                    <TableHead className="py-3 text-xs font-semibold uppercase tracking-wider text-slate-500">Cliente</TableHead>
-                                    <TableHead className="hidden py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Fecha</TableHead>
-                                    <TableHead className="hidden py-3 text-xs font-semibold uppercase tracking-wider text-slate-500 md:table-cell">Estado</TableHead>
-                                    <TableHead className="py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Total</TableHead>
+                                    <TableHead className="py-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                        Folio
+                                    </TableHead>
+                                    <TableHead className="py-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                        Cliente
+                                    </TableHead>
+                                    <TableHead className="hidden py-3 text-xs font-semibold tracking-wider text-slate-500 uppercase md:table-cell">
+                                        Fecha
+                                    </TableHead>
+                                    <TableHead className="hidden py-3 text-xs font-semibold tracking-wider text-slate-500 uppercase md:table-cell">
+                                        Estado
+                                    </TableHead>
+                                    <TableHead className="py-3 text-right text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                        Total
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {recentQuotations.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="py-8 text-center text-sm text-slate-500">
-                                            Todavía no hay cotizaciones registradas.
+                                        <TableCell
+                                            colSpan={5}
+                                            className="py-8 text-center text-sm text-slate-500"
+                                        >
+                                            Todavía no hay cotizaciones
+                                            registradas.
                                         </TableCell>
                                     </TableRow>
                                 )}
                                 {recentQuotations.map((quotation) => (
-                                    <TableRow key={quotation.id} className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-900/50">
+                                    <TableRow
+                                        key={quotation.id}
+                                        className="transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-900/50"
+                                    >
                                         <TableCell className="font-medium">
-                                            <Link href={show(quotation.id)} className="text-[#0A2540] hover:underline dark:text-blue-400">
+                                            <Link
+                                                href={show(quotation.id)}
+                                                className="text-[#0A2540] hover:underline dark:text-blue-400"
+                                            >
                                                 {quotation.folio}
                                             </Link>
                                         </TableCell>
-                                        <TableCell className="whitespace-normal text-slate-700 dark:text-slate-300">{quotation.client.name}</TableCell>
-                                        <TableCell className="hidden text-xs text-slate-500 md:table-cell">{quotation.issue_date}</TableCell>
+                                        <TableCell className="whitespace-normal text-slate-700 dark:text-slate-300">
+                                            {quotation.client.name}
+                                        </TableCell>
+                                        <TableCell className="hidden text-xs text-slate-500 md:table-cell">
+                                            {quotation.issue_date}
+                                        </TableCell>
                                         <TableCell className="hidden md:table-cell">
-                                            <QuotationStatusBadge status={quotation.status} />
+                                            <QuotationStatusBadge
+                                                status={quotation.status}
+                                            />
                                         </TableCell>
                                         <TableCell className="text-right font-semibold text-slate-900 dark:text-slate-100">
                                             {formatCurrency(quotation.total)}
@@ -145,13 +174,19 @@ function StatCard({
     return (
         <Card className="relative overflow-hidden border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:shadow-md dark:border-slate-800/80 dark:bg-slate-900">
             <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</span>
-                <div className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white shadow-xs`}>
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    {label}
+                </span>
+                <div
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${color} text-white shadow-xs`}
+                >
                     <Icon className="h-5 w-5" />
                 </div>
             </div>
             <div className="mt-4">
-                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{value}</p>
+                <p className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                    {value}
+                </p>
             </div>
         </Card>
     );

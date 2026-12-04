@@ -22,14 +22,21 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Detalle', href: '#' },
 ];
 
-export default function ClientShow({ client }: { client: Client & { quotations: Quotation[] } }) {
+export default function ClientShow({
+    client,
+}: {
+    client: Client & { quotations: Quotation[] };
+}) {
     return (
         <>
             <Head title={client.name} />
 
             <div className="space-y-6 p-4">
                 <div className="flex items-center justify-between">
-                    <Heading title={client.name} description={client.email ?? 'Sin email registrado'} />
+                    <Heading
+                        title={client.name}
+                        description={client.email ?? 'Sin email registrado'}
+                    />
                     <Button variant="outline" asChild>
                         <Link href={edit(client.id)}>
                             <Pencil /> Editar
@@ -78,12 +85,16 @@ export default function ClientShow({ client }: { client: Client & { quotations: 
                             <p>{client.legal_representative_name ?? '—'}</p>
                         </div>
                         <div>
-                            <p className="text-muted-foreground">RUT del representante</p>
+                            <p className="text-muted-foreground">
+                                RUT del representante
+                            </p>
                             <p>{client.legal_representative_rut ?? '—'}</p>
                         </div>
                         <div className="md:col-span-2">
                             <p className="text-muted-foreground">Personería</p>
-                            <p>{client.legal_representative_reference ?? '—'}</p>
+                            <p>
+                                {client.legal_representative_reference ?? '—'}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -95,15 +106,22 @@ export default function ClientShow({ client }: { client: Client & { quotations: 
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Folio</TableHead>
-                                    <TableHead className="hidden md:table-cell">Fecha</TableHead>
+                                    <TableHead className="hidden md:table-cell">
+                                        Fecha
+                                    </TableHead>
                                     <TableHead>Estado</TableHead>
-                                    <TableHead className="text-right">Total</TableHead>
+                                    <TableHead className="text-right">
+                                        Total
+                                    </TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {client.quotations.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={4} className="text-center text-muted-foreground">
+                                        <TableCell
+                                            colSpan={4}
+                                            className="text-center text-muted-foreground"
+                                        >
                                             Este cliente no tiene cotizaciones.
                                         </TableCell>
                                     </TableRow>
@@ -111,15 +129,26 @@ export default function ClientShow({ client }: { client: Client & { quotations: 
                                 {client.quotations.map((quotation) => (
                                     <TableRow key={quotation.id}>
                                         <TableCell>
-                                            <Link href={showQuotation(quotation.id)} className="font-medium hover:underline">
+                                            <Link
+                                                href={showQuotation(
+                                                    quotation.id,
+                                                )}
+                                                className="font-medium hover:underline"
+                                            >
                                                 {quotation.folio}
                                             </Link>
                                         </TableCell>
-                                        <TableCell className="hidden md:table-cell">{quotation.issue_date}</TableCell>
-                                        <TableCell>
-                                            <QuotationStatusBadge status={quotation.status} />
+                                        <TableCell className="hidden md:table-cell">
+                                            {quotation.issue_date}
                                         </TableCell>
-                                        <TableCell className="text-right">{formatCurrency(quotation.total)}</TableCell>
+                                        <TableCell>
+                                            <QuotationStatusBadge
+                                                status={quotation.status}
+                                            />
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            {formatCurrency(quotation.total)}
+                                        </TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

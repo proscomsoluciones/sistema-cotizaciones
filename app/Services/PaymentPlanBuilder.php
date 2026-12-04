@@ -15,6 +15,7 @@ class PaymentPlanBuilder
             '50_50' => $this->splitByPercentages($total, [50, 50], ['Anticipo (50%)', 'Pago final (50%)']),
             '25_75' => $this->splitByPercentages($total, [25, 75], ['Anticipo (25%)', 'Pago final (75%)']),
             'installments' => $this->splitIntoInstallments($total, max(2, (int) $installmentsCount)),
+            default => throw new \InvalidArgumentException("Forma de pago desconocida: {$template}"),
         };
     }
 

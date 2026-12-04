@@ -3,16 +3,34 @@
 namespace App\Models;
 
 use App\Enums\PaymentStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $quotation_id
+ * @property int $client_id
+ * @property string $contract_number
+ * @property CarbonImmutable $start_date
+ * @property CarbonImmutable|null $end_date
+ * @property string $total_amount
+ * @property string $terms
+ * @property string|null $pdf_path
+ * @property CarbonImmutable|null $generated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read float $paid_total
+ * @property-read float $pending_total
+ * @property-read Quotation $quotation
+ * @property-read Client $client
+ * @property-read Collection<int, ContractPayment> $payments
+ */
 class Contract extends Model
 {
-    use HasFactory;
-
     protected $appends = ['paid_total', 'pending_total'];
 
     protected $fillable = [
@@ -37,21 +55,33 @@ class Contract extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Quotation, $this>
+     */
     public function quotation(): BelongsTo
     {
         return $this->belongsTo(Quotation::class);
     }
 
+    /**
+     * @return BelongsTo<Client, $this>
+     */
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
     }
 
+    /**
+     * @return HasMany<ContractPayment, $this>
+     */
     public function payments(): HasMany
     {
         return $this->hasMany(ContractPayment::class)->orderBy('order')->orderBy('id');
     }
 
+    /**
+     * @return Attribute<float, never>
+     */
     protected function paidTotal(): Attribute
     {
         return Attribute::make(
@@ -61,6 +91,9 @@ class Contract extends Model
         );
     }
 
+    /**
+     * @return Attribute<float, never>
+     */
     protected function pendingTotal(): Attribute
     {
         return Attribute::make(

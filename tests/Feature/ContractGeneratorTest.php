@@ -6,7 +6,6 @@ use App\Models\Contract;
 use App\Models\Quotation;
 use App\Services\ContractGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
 
 uses(RefreshDatabase::class);
 
@@ -28,7 +27,7 @@ test('generates contract for approved quotation idempotently', function () {
         'total' => 595000,
     ]);
 
-    $generator = new ContractGenerator();
+    $generator = new ContractGenerator;
     $contract1 = $generator->generate($quotation);
 
     expect($contract1)->toBeInstanceOf(Contract::class)

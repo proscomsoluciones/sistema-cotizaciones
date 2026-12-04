@@ -21,7 +21,7 @@ class QuotationResponseMail extends Mailable
     public function envelope(): Envelope
     {
         $actionText = strtolower($this->responseStatus) === 'aprobada' ? 'APROBADA' : 'RECHAZADA';
-        $clientName = $this->quotation->client?->name ?? 'el cliente';
+        $clientName = $this->quotation->client->name;
 
         return new Envelope(
             subject: "Cotización {$this->quotation->folio} fue {$actionText} por {$clientName}",

@@ -20,6 +20,8 @@ class Company
             return '';
         }
 
-        return 'data:image/png;base64,'.base64_encode(file_get_contents($path));
+        $contents = file_get_contents($path);
+
+        return $contents === false ? '' : 'data:image/png;base64,'.base64_encode($contents);
     }
 }

@@ -1,5 +1,16 @@
 import { Link, usePage } from '@inertiajs/react';
-import { FileSignature, FileText, Landmark, LayoutGrid, Menu, Moon, Package, Receipt, Sun, Users } from 'lucide-react';
+import {
+    FileSignature,
+    FileText,
+    Landmark,
+    LayoutGrid,
+    Menu,
+    Moon,
+    Package,
+    Receipt,
+    Sun,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
@@ -93,17 +104,19 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="mr-1 lg:hidden text-slate-700 dark:text-slate-200"
+                                className="mr-1 text-slate-700 lg:hidden dark:text-slate-200"
                             >
                                 <Menu className="h-5 w-5" />
                                 <span className="sr-only">Abrir menú</span>
                             </Button>
                         </SheetTrigger>
                         <SheetContent side="left" className="w-72 p-6">
-                            <SheetHeader className="pb-6 border-b border-slate-100 dark:border-slate-800 text-left">
+                            <SheetHeader className="border-b border-slate-100 pb-6 text-left dark:border-slate-800">
                                 <SheetTitle className="flex items-center gap-2">
                                     <AppLogoIcon className="h-7 w-7" />
-                                    <span className="font-bold text-slate-900 dark:text-slate-100">Proscom</span>
+                                    <span className="font-bold text-slate-900 dark:text-slate-100">
+                                        Proscom
+                                    </span>
                                 </SheetTitle>
                             </SheetHeader>
                             <div className="mt-6 flex flex-col gap-1.5">
@@ -117,12 +130,19 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                             className={cn(
                                                 'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
                                                 active
-                                                    ? 'bg-[#0A2540] text-white font-semibold shadow-xs dark:bg-blue-600'
-                                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                                                    ? 'bg-[#0A2540] font-semibold text-white shadow-xs dark:bg-blue-600'
+                                                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100',
                                             )}
                                         >
                                             {item.icon && (
-                                                <item.icon className={cn('h-4 w-4', active ? 'text-white' : 'text-slate-500 dark:text-slate-400')} />
+                                                <item.icon
+                                                    className={cn(
+                                                        'h-4 w-4',
+                                                        active
+                                                            ? 'text-white'
+                                                            : 'text-slate-500 dark:text-slate-400',
+                                                    )}
+                                                />
                                             )}
                                             <span>{item.title}</span>
                                         </Link>
@@ -132,7 +152,10 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         </SheetContent>
                     </Sheet>
 
-                    <Link href={dashboard()} className="flex items-center gap-3 group">
+                    <Link
+                        href={dashboard()}
+                        className="group flex items-center gap-3"
+                    >
                         <AppLogo />
                     </Link>
                 </div>
@@ -150,12 +173,19 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                     className={cn(
                                         'inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition-all',
                                         active
-                                            ? 'bg-[#0A2540] text-white font-semibold shadow-xs dark:bg-blue-600'
-                                            : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-slate-100'
+                                            ? 'bg-[#0A2540] font-semibold text-white shadow-xs dark:bg-blue-600'
+                                            : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/80 dark:hover:text-slate-100',
                                     )}
                                 >
                                     {item.icon && (
-                                        <item.icon className={cn('h-4 w-4', active ? 'text-white' : 'text-slate-400')} />
+                                        <item.icon
+                                            className={cn(
+                                                'h-4 w-4',
+                                                active
+                                                    ? 'text-white'
+                                                    : 'text-slate-400',
+                                            )}
+                                        />
                                     )}
                                     <span>{item.title}</span>
                                 </Link>
@@ -170,8 +200,12 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         variant="ghost"
                         size="icon"
                         onClick={toggleTheme}
-                        title={resolvedAppearance === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
-                        className="h-9 w-9 rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors"
+                        title={
+                            resolvedAppearance === 'dark'
+                                ? 'Cambiar a modo claro'
+                                : 'Cambiar a modo oscuro'
+                        }
+                        className="h-9 w-9 rounded-full text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
                         {resolvedAppearance === 'dark' ? (
                             <Sun className="h-4 w-4 text-amber-400" />
@@ -185,9 +219,9 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                         <DropdownMenuTrigger asChild>
                             <Button
                                 variant="ghost"
-                                className="relative flex items-center gap-2.5 rounded-full p-1 pl-3 pr-2 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                                className="relative flex items-center gap-2.5 rounded-full p-1 pr-2 pl-3 text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                             >
-                                <span className="hidden text-xs font-semibold md:inline-block max-w-[120px] truncate">
+                                <span className="hidden max-w-[120px] truncate text-xs font-semibold md:inline-block">
                                     {auth.user?.name}
                                 </span>
                                 <Avatar className="h-8 w-8 overflow-hidden rounded-full border border-slate-200 shadow-2xs dark:border-slate-700">
@@ -195,16 +229,17 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                         src={auth.user?.avatar}
                                         alt={auth.user?.name}
                                     />
-                                    <AvatarFallback className="bg-[#0A2540] font-bold text-white text-xs dark:bg-blue-600">
+                                    <AvatarFallback className="bg-[#0A2540] text-xs font-bold text-white dark:bg-blue-600">
                                         {getInitials(auth.user?.name ?? '')}
                                     </AvatarFallback>
                                 </Avatar>
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent className="w-56 rounded-2xl p-2 shadow-lg" align="end">
-                            {auth.user && (
-                                <UserMenuContent user={auth.user} />
-                            )}
+                        <DropdownMenuContent
+                            className="w-56 rounded-2xl p-2 shadow-lg"
+                            align="end"
+                        >
+                            {auth.user && <UserMenuContent user={auth.user} />}
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
@@ -213,7 +248,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
             {/* Breadcrumb sub-bar if needed */}
             {breadcrumbs.length > 1 && (
                 <div className="border-t border-slate-100 bg-slate-50/50 dark:border-slate-800/60 dark:bg-slate-900/40">
-                    <div className="mx-auto flex h-10 w-full max-w-7xl items-center px-4 md:px-6 lg:px-8 text-xs text-slate-500">
+                    <div className="mx-auto flex h-10 w-full max-w-7xl items-center px-4 text-xs text-slate-500 md:px-6 lg:px-8">
                         <Breadcrumbs breadcrumbs={breadcrumbs} />
                     </div>
                 </div>

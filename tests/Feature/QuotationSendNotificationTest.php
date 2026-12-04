@@ -39,7 +39,7 @@ test('sends quotation email to client with BCC to company email', function () {
 
     expect($quotation->fresh()->status)->toBe(QuotationStatus::Sent);
 
-    Mail::assertSent(QuotationSentMail::class, function (QuotationSentMail $mail) use ($client) {
+    Mail::assertSent(QuotationSentMail::class, function (QuotationSentMail $mail) {
         return $mail->hasTo('cliente.envio@test.cl') &&
             $mail->hasBcc('jcornejo@proscom.cl');
     });

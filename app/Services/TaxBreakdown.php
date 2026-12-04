@@ -21,7 +21,7 @@ class TaxBreakdown
     public static function forPayment(ContractPayment $payment): array
     {
         $total = (float) ($payment->paid_amount ?? $payment->amount);
-        $quotation = $payment->contract?->quotation;
+        $quotation = $payment->contract->quotation;
 
         $quotationTotal = (float) ($quotation->total ?? 0);
         $quotationNet = (float) ($quotation->subtotal ?? 0);

@@ -7,8 +7,13 @@ import type { QuotationSection } from '@/types/models';
 
 export type SectionDraft = { title: string; description: string };
 
-export function toSectionDrafts(sections: QuotationSection[] | null | undefined): SectionDraft[] {
-    return (sections ?? []).map((section) => ({ title: section.title, description: section.description ?? '' }));
+export function toSectionDrafts(
+    sections: QuotationSection[] | null | undefined,
+): SectionDraft[] {
+    return (sections ?? []).map((section) => ({
+        title: section.title,
+        description: section.description ?? '',
+    }));
 }
 
 /**
@@ -32,7 +37,11 @@ export default function SectionListEditor({
     descriptionPlaceholder: string;
 }) {
     function update(index: number, patch: Partial<SectionDraft>) {
-        onChange(value.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)));
+        onChange(
+            value.map((entry, i) =>
+                i === index ? { ...entry, ...patch } : entry,
+            ),
+        );
     }
 
     function move(index: number, direction: -1 | 1) {
@@ -66,22 +75,38 @@ export default function SectionListEditor({
                     <div className="flex-1 space-y-2">
                         <Input
                             value={entry.title}
-                            onChange={(e) => update(index, { title: e.target.value })}
+                            onChange={(e) =>
+                                update(index, { title: e.target.value })
+                            }
                             placeholder={titlePlaceholder}
                             className="font-medium"
                         />
-                        <InputError message={errors[`${errorKey}.${index}.title`]} />
+                        <InputError
+                            message={errors[`${errorKey}.${index}.title`]}
+                        />
                         <Textarea
                             value={entry.description}
-                            onChange={(e) => update(index, { description: e.target.value })}
+                            onChange={(e) =>
+                                update(index, { description: e.target.value })
+                            }
                             placeholder={descriptionPlaceholder}
                             rows={2}
                             className="text-sm leading-relaxed"
                         />
-                        <InputError message={errors[`${errorKey}.${index}.description`]} />
+                        <InputError
+                            message={errors[`${errorKey}.${index}.description`]}
+                        />
                     </div>
                     <div className="flex flex-col gap-1">
-                        <Button type="button" variant="ghost" size="icon" className="h-7 w-7" disabled={index === 0} onClick={() => move(index, -1)} title="Subir">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-7 w-7"
+                            disabled={index === 0}
+                            onClick={() => move(index, -1)}
+                            title="Subir"
+                        >
                             <ArrowUp className="h-3.5 w-3.5" />
                         </Button>
                         <Button
@@ -100,7 +125,9 @@ export default function SectionListEditor({
                             variant="ghost"
                             size="icon"
                             className="h-7 w-7 text-slate-400 hover:text-rose-600"
-                            onClick={() => onChange(value.filter((_, i) => i !== index))}
+                            onClick={() =>
+                                onChange(value.filter((_, i) => i !== index))
+                            }
                             title="Eliminar"
                         >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -114,7 +141,9 @@ export default function SectionListEditor({
                 variant="outline"
                 size="sm"
                 className="gap-1.5"
-                onClick={() => onChange([...value, { title: '', description: '' }])}
+                onClick={() =>
+                    onChange([...value, { title: '', description: '' }])
+                }
             >
                 <Plus className="h-4 w-4" /> {addLabel}
             </Button>

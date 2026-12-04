@@ -187,10 +187,10 @@ class TaxSummaryController extends Controller
             'invoice_number' => $payment->invoice_number,
             'invoice_date' => $payment->invoice_date?->toDateString(),
             'month' => $payment->invoice_date?->month,
-            'client' => $contract?->client?->name,
-            'contract_id' => $contract?->id,
-            'contract_number' => $contract?->contract_number,
-            'quotation_folio' => $contract?->quotation?->folio,
+            'client' => $contract->client->name,
+            'contract_id' => $contract->id,
+            'contract_number' => $contract->contract_number,
+            'quotation_folio' => $contract->quotation->folio,
             ...TaxBreakdown::forPayment($payment),
         ];
     }

@@ -1,5 +1,15 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FileSignature, FileText, FolderGit2, Landmark, LayoutGrid, Package, Receipt, Users } from 'lucide-react';
+import {
+    BookOpen,
+    FileSignature,
+    FileText,
+    FolderGit2,
+    Landmark,
+    LayoutGrid,
+    Package,
+    Receipt,
+    Users,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';

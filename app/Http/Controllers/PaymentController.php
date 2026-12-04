@@ -87,15 +87,15 @@ class PaymentController extends Controller
             ->latest()
             ->get()
             ->map(fn (Quotation $quotation) => [
-                'id' => 'q_' . $quotation->id,
+                'id' => 'q_'.$quotation->id,
                 'type' => 'quotation',
                 'quotation_id' => $quotation->id,
-                'contract_number' => 'Cotización ' . $quotation->folio,
+                'contract_number' => 'Cotización '.$quotation->folio,
                 'client_name' => $quotation->client->name ?? 'Sin cliente',
                 'quotation_folio' => $quotation->folio,
                 'total_amount' => $quotation->total,
                 'pending_total' => (float) $quotation->total,
-                'label_display' => "Cotización {$quotation->folio} - {$quotation->client->name} (" . number_format((float) $quotation->total, 0, ',', '.') . ")",
+                'label_display' => "Cotización {$quotation->folio} - {$quotation->client->name} (".number_format((float) $quotation->total, 0, ',', '.').')',
             ]);
 
         $allOptions = $contracts->concat($quotationsWithoutContracts);
@@ -143,7 +143,7 @@ class PaymentController extends Controller
         $contract = null;
 
         if (! empty($validated['quotation_id'])) {
-            $quotation = Quotation::findOrFail($validated['quotation_id']);
+            $quotation = Quotation::query()->whereKey($validated['quotation_id'])->firstOrFail();
             $contract = $quotation->contract ?? (new ContractGenerator)->generate($quotation);
         } else {
             $rawId = $validated['contract_id'] ?? '';

@@ -1,7 +1,8 @@
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
-export type QuotationStatusValue = 'draft' | 'sent' | 'approved' | 'rejected' | 'expired';
+export type QuotationStatusValue =
+    'draft' | 'sent' | 'approved' | 'rejected' | 'expired';
 
 const STYLES: Record<QuotationStatusValue, { badge: string; dot: string }> = {
     draft: {
@@ -34,13 +35,20 @@ const LABELS: Record<QuotationStatusValue, string> = {
     expired: 'Expirada',
 };
 
-export function QuotationStatusBadge({ status }: { status: QuotationStatusValue }) {
+export function QuotationStatusBadge({
+    status,
+}: {
+    status: QuotationStatusValue;
+}) {
     const config = STYLES[status] ?? STYLES.draft;
 
     return (
         <Badge
             variant="outline"
-            className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium shadow-2xs', config.badge)}
+            className={cn(
+                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium shadow-2xs',
+                config.badge,
+            )}
         >
             <span className={cn('h-1.5 w-1.5 rounded-full', config.dot)} />
             {LABELS[status]}

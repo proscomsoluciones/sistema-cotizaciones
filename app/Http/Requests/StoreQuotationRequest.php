@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Quotation;
 use App\Services\PaymentPlanBuilder;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -22,6 +23,9 @@ class StoreQuotationRequest extends FormRequest
         ]);
     }
 
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
     public function rules(): array
     {
         $isGlobal = $this->input('pricing_mode') === Quotation::PRICING_GLOBAL;

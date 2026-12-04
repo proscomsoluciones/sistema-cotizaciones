@@ -1,9 +1,16 @@
 import { formatCurrency } from '@/lib/currency';
-import { paymentSchedule, PAYMENT_TEMPLATE_OPTIONS } from '@/lib/quotation-math';
+import {
+    paymentSchedule,
+    PAYMENT_TEMPLATE_OPTIONS,
+} from '@/lib/quotation-math';
 import type { Quotation } from '@/types/models';
 
 function SectionTitle({ children }: { children: string }) {
-    return <h3 className="border-b border-slate-200 pb-2 text-base font-semibold text-[#0A2540] dark:border-slate-800 dark:text-blue-300">{children}</h3>;
+    return (
+        <h3 className="border-b border-slate-200 pb-2 text-base font-semibold text-[#0A2540] dark:border-slate-800 dark:text-blue-300">
+            {children}
+        </h3>
+    );
 }
 
 export function quotationIntroduction(quotation: Quotation): string {
@@ -17,10 +24,20 @@ export function quotationIntroduction(quotation: Quotation): string {
  * Cuerpo de la cotización (alcance, etapas, inversión, forma de pago y condiciones),
  * igual al orden del PDF. Lo usan la vista interna y la página pública de aprobación.
  */
-export default function QuotationDetails({ quotation }: { quotation: Quotation }) {
+export default function QuotationDetails({
+    quotation,
+}: {
+    quotation: Quotation;
+}) {
     const isGlobal = quotation.pricing_mode === 'global';
-    const paymentLabel = PAYMENT_TEMPLATE_OPTIONS.find((option) => option.value === quotation.payment_template)?.label;
-    const schedule = paymentSchedule(parseFloat(quotation.total), quotation.payment_template, quotation.installments_count);
+    const paymentLabel = PAYMENT_TEMPLATE_OPTIONS.find(
+        (option) => option.value === quotation.payment_template,
+    )?.label;
+    const schedule = paymentSchedule(
+        parseFloat(quotation.total),
+        quotation.payment_template,
+        quotation.installments_count,
+    );
     const taxLabel = `IVA ${parseFloat(quotation.tax_rate)}%`;
 
     const facts = [
@@ -38,14 +55,18 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                 <dl className="grid gap-x-6 gap-y-3 rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3 dark:border-slate-800/80 dark:bg-slate-900/40">
                     {facts.map((fact) => (
                         <div key={fact.label}>
-                            <dt className="text-xs text-muted-foreground">{fact.label}</dt>
+                            <dt className="text-xs text-muted-foreground">
+                                {fact.label}
+                            </dt>
                             <dd className="font-medium">{fact.value}</dd>
                         </div>
                     ))}
                 </dl>
             )}
 
-            <p className="text-sm leading-relaxed whitespace-pre-line">{quotationIntroduction(quotation)}</p>
+            <p className="text-sm leading-relaxed whitespace-pre-line">
+                {quotationIntroduction(quotation)}
+            </p>
 
             {quotation.scope && quotation.scope.length > 0 && (
                 <section className="space-y-3">
@@ -54,7 +75,9 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                         {quotation.scope.map((entry, index) => (
                             <li key={index}>
                                 <strong>{entry.title}</strong>
-                                {entry.description && <>: {entry.description}</>}
+                                {entry.description && (
+                                    <>: {entry.description}</>
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -67,12 +90,23 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                 {/* Mobile */}
                 <div className="space-y-3 sm:hidden">
                     {quotation.items.map((item, index) => (
-                        <div key={item.id} className="space-y-1.5 rounded-xl border border-slate-200/80 p-3 text-sm dark:border-slate-800/80">
+                        <div
+                            key={item.id}
+                            className="space-y-1.5 rounded-xl border border-slate-200/80 p-3 text-sm dark:border-slate-800/80"
+                        >
                             <div className="flex justify-between gap-2">
-                                <strong>{item.title || `Etapa ${index + 1}`}</strong>
-                                {item.duration && <span className="text-xs text-muted-foreground">{item.duration}</span>}
+                                <strong>
+                                    {item.title || `Etapa ${index + 1}`}
+                                </strong>
+                                {item.duration && (
+                                    <span className="text-xs text-muted-foreground">
+                                        {item.duration}
+                                    </span>
+                                )}
                             </div>
-                            <p className="whitespace-pre-line text-muted-foreground">{item.description}</p>
+                            <p className="whitespace-pre-line text-muted-foreground">
+                                {item.description}
+                            </p>
                             {!isGlobal && (
                                 <div className="flex justify-between border-t border-border/50 pt-1.5 font-semibold">
                                     <span>Total</span>
@@ -88,29 +122,58 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                     <table className="w-full text-sm">
                         <thead className="bg-[#0A2540] text-left text-xs text-white">
                             <tr>
-                                <th className="px-3 py-2.5 font-semibold">Etapa</th>
-                                <th className="px-3 py-2.5 font-semibold">Entregables</th>
-                                <th className="px-3 py-2.5 font-semibold">Plazo</th>
+                                <th className="px-3 py-2.5 font-semibold">
+                                    Etapa
+                                </th>
+                                <th className="px-3 py-2.5 font-semibold">
+                                    Entregables
+                                </th>
+                                <th className="px-3 py-2.5 font-semibold">
+                                    Plazo
+                                </th>
                                 {!isGlobal && (
                                     <>
-                                        <th className="px-3 py-2.5 text-right font-semibold">Neto</th>
-                                        <th className="px-3 py-2.5 text-right font-semibold">{taxLabel}</th>
-                                        <th className="px-3 py-2.5 text-right font-semibold">Total</th>
+                                        <th className="px-3 py-2.5 text-right font-semibold">
+                                            Neto
+                                        </th>
+                                        <th className="px-3 py-2.5 text-right font-semibold">
+                                            {taxLabel}
+                                        </th>
+                                        <th className="px-3 py-2.5 text-right font-semibold">
+                                            Total
+                                        </th>
                                     </>
                                 )}
                             </tr>
                         </thead>
                         <tbody>
                             {quotation.items.map((item, index) => (
-                                <tr key={item.id} className="border-t border-slate-100 align-top dark:border-slate-800">
-                                    <td className="px-3 py-2.5 font-semibold whitespace-nowrap">{item.title || `Etapa ${index + 1}`}</td>
-                                    <td className="px-3 py-2.5 whitespace-pre-line">{item.description}</td>
-                                    <td className="px-3 py-2.5 whitespace-nowrap">{item.duration || '—'}</td>
+                                <tr
+                                    key={item.id}
+                                    className="border-t border-slate-100 align-top dark:border-slate-800"
+                                >
+                                    <td className="px-3 py-2.5 font-semibold whitespace-nowrap">
+                                        {item.title || `Etapa ${index + 1}`}
+                                    </td>
+                                    <td className="px-3 py-2.5 whitespace-pre-line">
+                                        {item.description}
+                                    </td>
+                                    <td className="px-3 py-2.5 whitespace-nowrap">
+                                        {item.duration || '—'}
+                                    </td>
                                     {!isGlobal && (
                                         <>
-                                            <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatCurrency(item.subtotal)}</td>
-                                            <td className="px-3 py-2.5 text-right whitespace-nowrap">{formatCurrency(item.tax_amount)}</td>
-                                            <td className="px-3 py-2.5 text-right font-medium whitespace-nowrap">{formatCurrency(item.total)}</td>
+                                            <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                                                {formatCurrency(item.subtotal)}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                                                {formatCurrency(
+                                                    item.tax_amount,
+                                                )}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-right font-medium whitespace-nowrap">
+                                                {formatCurrency(item.total)}
+                                            </td>
                                         </>
                                     )}
                                 </tr>
@@ -125,11 +188,15 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                         <span>{formatCurrency(quotation.subtotal)}</span>
                     </div>
                     <div className="flex justify-between">
-                        <span className="text-muted-foreground">{taxLabel}</span>
+                        <span className="text-muted-foreground">
+                            {taxLabel}
+                        </span>
                         <span>{formatCurrency(quotation.tax_amount)}</span>
                     </div>
                     <div className="flex justify-between border-t pt-1 text-base font-semibold">
-                        <span>{isGlobal ? 'Valor total del proyecto' : 'Total'}</span>
+                        <span>
+                            {isGlobal ? 'Valor total del proyecto' : 'Total'}
+                        </span>
                         <span>{formatCurrency(quotation.total)}</span>
                     </div>
                 </div>
@@ -137,7 +204,12 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                 {schedule.length > 0 && (
                     <div className="rounded-r-lg border-l-4 border-[#0A2540] bg-slate-50 p-3 text-sm dark:border-blue-400 dark:bg-slate-900/50">
                         <strong>Forma de pago:</strong>{' '}
-                        {schedule.map((row) => `${row.label} ${formatCurrency(row.amount)}`).join(' · ')}
+                        {schedule
+                            .map(
+                                (row) =>
+                                    `${row.label} ${formatCurrency(row.amount)}`,
+                            )
+                            .join(' · ')}
                     </div>
                 )}
             </section>
@@ -148,8 +220,12 @@ export default function QuotationDetails({ quotation }: { quotation: Quotation }
                     <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
                         {quotation.conditions.map((entry, index) => (
                             <li key={index}>
-                                <strong className="text-foreground">{entry.title}</strong>
-                                {entry.description && <>: {entry.description}</>}
+                                <strong className="text-foreground">
+                                    {entry.title}
+                                </strong>
+                                {entry.description && (
+                                    <>: {entry.description}</>
+                                )}
                             </li>
                         ))}
                     </ul>

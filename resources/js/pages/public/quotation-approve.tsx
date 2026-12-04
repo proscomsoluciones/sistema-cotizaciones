@@ -34,7 +34,10 @@ export default function QuotationApprove({
 
     function respond(action: 'approve' | 'reject') {
         setProcessing(true);
-        const url = action === 'approve' ? approve(quotation.approval_token!).url : reject(quotation.approval_token!).url;
+        const url =
+            action === 'approve'
+                ? approve(quotation.approval_token!).url
+                : reject(quotation.approval_token!).url;
 
         router.post(url, {}, { onFinish: () => setProcessing(false) });
     }
@@ -46,13 +49,24 @@ export default function QuotationApprove({
             <Card className="w-full max-w-4xl">
                 <CardHeader className="space-y-4">
                     <div className="w-fit rounded-md bg-white px-3 py-2">
-                        <img src="/images/proscom-logo.png" alt="Proscom" className="h-6 w-auto" />
+                        <img
+                            src="/images/proscom-logo.png"
+                            alt="Proscom"
+                            className="h-6 w-auto"
+                        />
                     </div>
                     <div className="flex flex-row items-center justify-between">
                         <div>
-                            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Propuesta comercial N° {quotation.folio}</p>
-                            <CardTitle className="text-xl">{quotation.title || `Cotización ${quotation.folio}`}</CardTitle>
-                            <CardDescription>Para {quotation.client.name}</CardDescription>
+                            <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                                Propuesta comercial N° {quotation.folio}
+                            </p>
+                            <CardTitle className="text-xl">
+                                {quotation.title ||
+                                    `Cotización ${quotation.folio}`}
+                            </CardTitle>
+                            <CardDescription>
+                                Para {quotation.client.name}
+                            </CardDescription>
                         </div>
                         <QuotationStatusBadge status={quotation.status} />
                     </div>
@@ -60,15 +74,26 @@ export default function QuotationApprove({
                 <CardContent className="space-y-6">
                     <QuotationDetails quotation={quotation} />
 
-                    <Button variant="default" size="default" asChild className="gap-2 w-full sm:w-auto shadow-xs">
-                        <a href={pdf(quotation.approval_token!).url} target="_blank" rel="noopener noreferrer">
-                            <Download className="h-4 w-4" /> Descargar PDF Cotización
+                    <Button
+                        variant="default"
+                        size="default"
+                        asChild
+                        className="w-full gap-2 shadow-xs sm:w-auto"
+                    >
+                        <a
+                            href={pdf(quotation.approval_token!).url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <Download className="h-4 w-4" /> Descargar PDF
+                            Cotización
                         </a>
                     </Button>
 
                     {quotation.valid_until && (
                         <p className="text-sm text-muted-foreground">
-                            Esta cotización es válida hasta el {quotation.valid_until}.
+                            Esta cotización es válida hasta el{' '}
+                            {quotation.valid_until}.
                         </p>
                     )}
 
@@ -89,9 +114,12 @@ export default function QuotationApprove({
                         <p className="rounded-lg border bg-muted/50 p-3 text-sm text-muted-foreground">
                             {quotation.status === 'approved' &&
                                 'Ya aprobaste esta cotización. Pronto recibirás el contrato correspondiente.'}
-                            {quotation.status === 'rejected' && 'Has rechazado esta cotización.'}
-                            {quotation.status === 'draft' && 'Esta cotización todavía no ha sido enviada.'}
-                            {quotation.status === 'expired' && 'Esta cotización ha expirado.'}
+                            {quotation.status === 'rejected' &&
+                                'Has rechazado esta cotización.'}
+                            {quotation.status === 'draft' &&
+                                'Esta cotización todavía no ha sido enviada.'}
+                            {quotation.status === 'expired' &&
+                                'Esta cotización ha expirado.'}
                         </p>
                     )}
                 </CardContent>
@@ -119,7 +147,11 @@ function RespondDialog({
                 </Button>
             </DialogTrigger>
             <DialogContent>
-                <DialogTitle>{isApprove ? '¿Aprobar esta cotización?' : '¿Rechazar esta cotización?'}</DialogTitle>
+                <DialogTitle>
+                    {isApprove
+                        ? '¿Aprobar esta cotización?'
+                        : '¿Rechazar esta cotización?'}
+                </DialogTitle>
                 <DialogDescription>
                     {isApprove
                         ? 'Al aprobar, se generará automáticamente el contrato correspondiente.'

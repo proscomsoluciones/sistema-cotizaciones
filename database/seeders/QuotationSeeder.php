@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Services\ContractGenerator;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 
 class QuotationSeeder extends Seeder
@@ -158,7 +159,10 @@ class QuotationSeeder extends Seeder
         $quotation->save();
     }
 
-    private function createQuotation(Client $client, array $items, $issueDate, $validUntil = null): Quotation
+    /**
+     * @param  list<array{product: Product, quantity: int|float}>  $items
+     */
+    private function createQuotation(Client $client, array $items, CarbonInterface $issueDate, ?CarbonInterface $validUntil = null): Quotation
     {
         $quotation = Quotation::create([
             'folio' => Quotation::nextFolio(),

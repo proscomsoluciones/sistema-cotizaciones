@@ -2,14 +2,29 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $quotation_id
+ * @property int|null $product_id
+ * @property string|null $title
+ * @property string $description
+ * @property string|null $duration
+ * @property string $quantity
+ * @property string|float|int $unit_price
+ * @property string|float|int $subtotal
+ * @property string|float|int $tax_amount
+ * @property string|float|int $total
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ * @property-read Quotation $quotation
+ * @property-read Product|null $product
+ */
 class QuotationItem extends Model
 {
-    use HasFactory;
-
     protected $fillable = [
         'quotation_id',
         'product_id',
@@ -34,11 +49,17 @@ class QuotationItem extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Quotation, $this>
+     */
     public function quotation(): BelongsTo
     {
         return $this->belongsTo(Quotation::class);
     }
 
+    /**
+     * @return BelongsTo<Product, $this>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

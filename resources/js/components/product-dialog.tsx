@@ -42,14 +42,15 @@ export function ProductDialog({
     const [open, setOpen] = useState(false);
     const isEdit = !!product;
 
-    const { data, setData, post, put, processing, errors, reset } = useForm<ProductFormData>({
-        name: product?.name ?? '',
-        description: product?.description ?? '',
-        unit_price: product?.unit_price ? String(product.unit_price) : '0',
-        unit: product?.unit ?? 'Unidad',
-        sku: product?.sku ?? '',
-        active: product?.active ?? true,
-    });
+    const { data, setData, post, put, processing, errors, reset } =
+        useForm<ProductFormData>({
+            name: product?.name ?? '',
+            description: product?.description ?? '',
+            unit_price: product?.unit_price ? String(product.unit_price) : '0',
+            unit: product?.unit ?? 'Unidad',
+            sku: product?.sku ?? '',
+            active: product?.active ?? true,
+        });
 
     function handleSubmit(e: FormEvent) {
         e.preventDefault();
@@ -87,7 +88,9 @@ export function ProductDialog({
             <DialogContent className="max-w-md rounded-2xl p-6">
                 <DialogHeader className="space-y-1">
                     <DialogTitle className="text-xl font-bold">
-                        {isEdit ? `Editar Producto: ${product.name}` : 'Nuevo Producto / Servicio'}
+                        {isEdit
+                            ? `Editar Producto: ${product.name}`
+                            : 'Nuevo Producto / Servicio'}
                     </DialogTitle>
                     <DialogDescription>
                         {isEdit
@@ -100,12 +103,15 @@ export function ProductDialog({
                     <div className="grid gap-4">
                         <div className="grid gap-2">
                             <Label htmlFor="prod_name" className="font-medium">
-                                Nombre del Producto o Servicio <span className="text-rose-500">*</span>
+                                Nombre del Producto o Servicio{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="prod_name"
                                 value={data.name}
-                                onChange={(e) => setData('name', e.target.value)}
+                                onChange={(e) =>
+                                    setData('name', e.target.value)
+                                }
                                 placeholder="Ej. Desarrollo Web Frontend"
                                 required
                             />
@@ -114,8 +120,12 @@ export function ProductDialog({
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="grid gap-2">
-                                <Label htmlFor="unit_price" className="font-medium">
-                                    Precio Unitario (CLP) <span className="text-rose-500">*</span>
+                                <Label
+                                    htmlFor="unit_price"
+                                    className="font-medium"
+                                >
+                                    Precio Unitario (CLP){' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <Input
                                     id="unit_price"
@@ -123,7 +133,9 @@ export function ProductDialog({
                                     step="0.01"
                                     min="0"
                                     value={data.unit_price}
-                                    onChange={(e) => setData('unit_price', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('unit_price', e.target.value)
+                                    }
                                     required
                                 />
                                 <InputError message={errors.unit_price} />
@@ -136,7 +148,9 @@ export function ProductDialog({
                                 <Input
                                     id="unit"
                                     value={data.unit}
-                                    onChange={(e) => setData('unit', e.target.value)}
+                                    onChange={(e) =>
+                                        setData('unit', e.target.value)
+                                    }
                                     placeholder="Hora / Proyecto / Mes"
                                     required
                                 />
@@ -156,12 +170,16 @@ export function ProductDialog({
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="description">Descripción detallada</Label>
+                            <Label htmlFor="description">
+                                Descripción detallada
+                            </Label>
                             <Textarea
                                 id="description"
                                 rows={2}
                                 value={data.description}
-                                onChange={(e) => setData('description', e.target.value)}
+                                onChange={(e) =>
+                                    setData('description', e.target.value)
+                                }
                                 placeholder="Detalles de lo que incluye este ítem..."
                             />
                             <InputError message={errors.description} />
@@ -171,9 +189,14 @@ export function ProductDialog({
                             <Checkbox
                                 id="active"
                                 checked={data.active}
-                                onCheckedChange={(checked) => setData('active', !!checked)}
+                                onCheckedChange={(checked) =>
+                                    setData('active', !!checked)
+                                }
                             />
-                            <Label htmlFor="active" className="text-sm font-medium cursor-pointer">
+                            <Label
+                                htmlFor="active"
+                                className="cursor-pointer text-sm font-medium"
+                            >
                                 Producto activo para cotizaciones
                             </Label>
                         </div>

@@ -30,7 +30,12 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="email" className="text-slate-700 text-sm font-semibold">Correo electrónico</Label>
+                                <Label
+                                    htmlFor="email"
+                                    className="text-sm font-semibold text-slate-700"
+                                >
+                                    Correo electrónico
+                                </Label>
                                 <div className="relative flex items-center">
                                     <Mail className="absolute left-3.5 h-4 w-4 text-slate-400" />
                                     <Input
@@ -42,7 +47,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         tabIndex={1}
                                         autoComplete="email"
                                         placeholder="tu@empresa.com"
-                                        className="pl-10 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#0A2540]"
+                                        className="border-slate-200 bg-slate-50 pl-10 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#0A2540]"
                                     />
                                 </div>
                                 <InputError message={errors.email} />
@@ -50,11 +55,16 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center justify-between">
-                                    <Label htmlFor="password" className="text-slate-700 text-sm font-semibold">Contraseña</Label>
+                                    <Label
+                                        htmlFor="password"
+                                        className="text-sm font-semibold text-slate-700"
+                                    >
+                                        Contraseña
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
-                                            className="text-xs text-blue-600 hover:text-blue-800 transition-colors font-medium"
+                                            className="text-xs font-medium text-blue-600 transition-colors hover:text-blue-800"
                                             tabIndex={5}
                                         >
                                             ¿Olvidaste tu contraseña?
@@ -69,7 +79,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                         tabIndex={2}
                                         autoComplete="current-password"
                                         placeholder="••••••••"
-                                        className="bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#0A2540]"
+                                        className="border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#0A2540]"
                                     />
                                 </div>
                                 <InputError message={errors.password} />
@@ -80,21 +90,26 @@ export default function Login({ status, canResetPassword }: Props) {
                                     id="remember"
                                     name="remember"
                                     tabIndex={3}
-                                    className="border-slate-300 data-[state=checked]:bg-[#0A2540] data-[state=checked]:border-[#0A2540]"
+                                    className="border-slate-300 data-[state=checked]:border-[#0A2540] data-[state=checked]:bg-[#0A2540]"
                                 />
-                                <Label htmlFor="remember" className="text-sm font-normal text-slate-600 cursor-pointer">
+                                <Label
+                                    htmlFor="remember"
+                                    className="cursor-pointer text-sm font-normal text-slate-600"
+                                >
                                     Recordarme en este dispositivo
                                 </Label>
                             </div>
 
                             <Button
                                 type="submit"
-                                className="mt-3 w-full bg-[#0A2540] hover:bg-[#103459] text-white font-semibold py-2.5 rounded-xl shadow-md transition-all active:scale-[0.99] disabled:opacity-50"
+                                className="mt-3 w-full rounded-xl bg-[#0A2540] py-2.5 font-semibold text-white shadow-md transition-all hover:bg-[#103459] active:scale-[0.99] disabled:opacity-50"
                                 tabIndex={4}
                                 disabled={processing}
                                 data-test="login-button"
                             >
-                                {processing && <Spinner className="mr-2 text-white" />}
+                                {processing && (
+                                    <Spinner className="mr-2 text-white" />
+                                )}
                                 Iniciar sesión
                             </Button>
                         </div>
@@ -103,7 +118,7 @@ export default function Login({ status, canResetPassword }: Props) {
             </Form>
 
             {status && (
-                <div className="mt-4 text-center text-sm font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl">
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-2.5 text-center text-sm font-medium text-emerald-700">
                     {status}
                 </div>
             )}
