@@ -28,6 +28,7 @@ class QuotationController extends Controller
 
         $quotations = Quotation::query()
             ->with('client')
+            ->withExists('contract')
             ->when($request->string('status')->toString(), function ($query, $status) {
                 $query->where('status', $status);
             })

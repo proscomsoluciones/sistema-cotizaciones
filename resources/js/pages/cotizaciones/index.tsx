@@ -1,11 +1,21 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { CopyPlus, Download, Eye, Plus, Send } from 'lucide-react';
+import { CopyPlus, Download, Eye, Plus, Send, Trash2 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
+import ConfirmDeleteDialog from '@/components/confirm-delete-dialog';
 import Heading from '@/components/heading';
 import Pagination from '@/components/pagination';
 import { QuotationStatusBadge } from '@/components/quotation-status-badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import {
     Select,
@@ -27,6 +37,7 @@ import { formatCurrency } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 import {
     create,
+    destroy,
     duplicate,
     index,
     pdf,
@@ -37,8 +48,10 @@ import type { BreadcrumbItem } from '@/types';
 import type { Quotation } from '@/types/models';
 import type { Paginated } from '@/types/pagination';
 
+type QuotationRow = Quotation & { contract_exists: boolean };
+
 type Props = {
-    quotations: Paginated<Quotation>;
+    quotations: Paginated<QuotationRow>;
     filters: { search?: string; status?: string };
     statuses: { value: string; label: string }[];
 };
@@ -88,7 +101,7 @@ export default function QuotationsIndex({
     }
 
     /** Botones de cada cotización: se usan en la tabla (escritorio) y en la tarjeta (celular). */
-    function renderActions(quotation: Quotation) {
+    function renderActions(quotation: QuotationRow) {
         return (
             <>
                 {(quotation.status === 'draft' ||
@@ -132,20 +145,62 @@ export default function QuotationsIndex({
                         <Download className="h-3.5 w-3.5" /> PDF
                     </a>
                 </Button>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    title="Duplicar cotización"
-                    disabled={duplicatingId === quotation.id}
-                    onClick={() => duplicateQuotation(quotation.id)}
-                >
-                    {duplicatingId === quotation.id ? (
-                        <Spinner className="h-3.5 w-3.5" />
-                    ) : (
-                        <CopyPlus className="h-3.5 w-3.5" />
-                    )}
-                </Button>
+                {/* Duplicar pide confirmación: crea una cotización nueva */}
+                <Dialog>
+                    <DialogTrigger asChild>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
+                            title="Duplicar cotización"
+                            disabled={duplicatingId === quotation.id}
+                        >
+                            {duplicatingId === quotation.id ? (
+                                <Spinner className="h-3.5 w-3.5" />
+                            ) : (
+                                <CopyPlus className="h-3.5 w-3.5" />
+                            )}
+                        </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                        <DialogTitle>Duplicar {quotation.folio}</DialogTitle>
+                        <DialogDescription>
+                            Se creará una cotización nueva en borrador con las
+                            mismas etapas y montos, y se abrirá para editarla.
+                        </DialogDescription>
+                        <DialogFooter className="gap-2">
+                            <DialogClose asChild>
+                                <Button variant="secondary">Cancelar</Button>
+                            </DialogClose>
+                            <DialogClose asChild>
+                                <Button
+                                    onClick={() =>
+                                        duplicateQuotation(quotation.id)
+                                    }
+                                >
+                                    Duplicar
+                                </Button>
+                            </DialogClose>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+                {!quotation.contract_exists && (
+                    <ConfirmDeleteDialog
+                        trigger={
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-slate-500 hover:text-red-600"
+                                title="Eliminar cotización"
+                            >
+                                <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                        }
+                        title={`Eliminar ${quotation.folio}`}
+                        description="Se borrará la cotización con sus etapas. Esta acción no se puede deshacer."
+                        url={destroy(quotation.id).url}
+                    />
+                )}
             </>
         );
     }
